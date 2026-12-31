@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ромыняскэ v4.7 beta — Learn Modern Romanian Cyrillic</title>
+<style>
+:root{--green:#58cc02;--dark:#399400;--ink:#263238;--muted:#718096;--line:#e5e7eb;--bg:#f7f8fa;--blue:#1cb0f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:66px;background:white;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1050px)/2));position:sticky;top:0;z-index:3}
+.brand{font-weight:900;font-size:21px;color:var(--dark)}.stats{display:flex;gap:18px;font-weight:850}.stat{white-space:nowrap}
+main{max-width:1050px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px}
+h1{font-size:27px;margin:0 0 5px}.sub{color:var(--muted);margin-bottom:22px}
+.unit{background:white;border:2px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;display:flex;align-items:center;gap:15px}
+.unit.current{border-color:var(--green)}.bubble{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#e9f9dc;color:var(--dark);font-size:26px;font-weight:900;flex:none}
+.unit h3{margin:0;font-size:18px}.unit p{margin:3px 0;color:var(--muted);font-size:14px}.unit button,.primary{border:0;border-radius:13px;background:var(--green);color:white;font-weight:900;padding:12px 18px;cursor:pointer;box-shadow:0 4px 0 var(--dark)}button:disabled{opacity:.45;cursor:not-allowed}
+.side{background:white;border:2px solid var(--line);border-radius:18px;padding:18px;height:max-content}.side h3{margin:0 0 10px}.progress{height:12px;background:#e9ecef;border-radius:10px;overflow:hidden}.bar{height:100%;width:0;background:var(--green);transition:width .25s}.side p{color:var(--muted);font-size:14px}.side label{font-size:14px;font-weight:700;display:flex;gap:8px;align-items:flex-start;margin:10px 0}
+.lesson{display:none;background:white;border:2px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,34px);min-height:520px}.lesson.active{display:block}
+.lessonTop{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:800}.track{height:12px;flex:1;background:#e9ecef;border-radius:9px;overflow:hidden}.track span{display:block;height:100%;width:0;background:var(--green)}
+.prompt{margin:28px 0 8px;font-size:22px;font-weight:850}.letter{font-size:76px;font-weight:900;line-height:1.15;margin:14px 0}.roman{font-size:20px;color:var(--muted);font-weight:700}.soundrow{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.sound{background:#eef9ff;border:2px solid #bce8fa;color:#0879ad;border-radius:13px;padding:11px 15px;font-weight:850;cursor:pointer}
+.choices{display:grid;gap:10px;margin:20px 0}.choice{background:white;border:2px solid var(--line);border-radius:13px;padding:13px;text-align:left;font-size:16px;font-weight:700;cursor:pointer}.choice.selected{border-color:var(--blue);background:#eef9ff}.choice.correct{border-color:var(--green);background:#efffe5}.choice.wrong{border-color:#ff7777;background:#fff0f0}
+.feedback{display:none;border-radius:14px;padding:14px;margin:15px 0;font-weight:750}.feedback.show{display:block}.feedback.good{background:#eaffdf;color:#347b00}.feedback.bad{background:#fff0f0;color:#b42318}
+.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:10px}.secondary{background:white;border:2px solid var(--line);border-radius:12px;padding:11px 15px;font-weight:800;cursor:pointer}
+.micbox{border:2px dashed #b7c5d0;border-radius:15px;padding:16px;margin:15px 0}.micresult{font-weight:800;min-height:24px;margin-top:8px}.toggle{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;margin-top:14px}
+.done{text-align:center;padding:45px 10px}.done .big{font-size:60px}.done h2{font-size:30px}
+@media(max-width:760px){main{display:block}.side{margin-top:18px}.stats{gap:9px;font-size:13px}.unit{flex-wrap:wrap}.unit button{margin-left:73px}}
+.buddy{display:flex;align-items:center;gap:12px;margin:12px 0}.buddy svg{flex:none}.bubbletalk{border:2px solid var(--line);border-radius:16px;padding:11px 15px;background:white;font-weight:800}.bubbletalk small{display:block;color:var(--muted);font-weight:600}
+.map{position:relative;margin-top:16px}.map>svg{position:absolute;inset:0;width:100%;height:100%}.map path{fill:none;stroke:#d5d9de;stroke-width:12;stroke-linecap:round;stroke-dasharray:1 22;vector-effect:non-scaling-stroke}
+.node{position:absolute;transform:translateX(-50%);width:150px;text-align:center;font-size:13px}.node button{display:block;margin:0 auto 10px;width:78px;height:74px;border-radius:50%;border:0;font-size:28px;font-weight:900;color:white;background-color:var(--green);box-shadow:0 8px 0 var(--dark);cursor:pointer}.node button.done-node{background-color:#ffc800;box-shadow:0 8px 0 #c79600}.node button.now{outline:6px solid #bce8fa;outline-offset:4px}.node button:disabled{background-color:#d5d9de;box-shadow:0 8px 0 #aeb4bb;opacity:1}
+button,select{transition:transform .12s,box-shadow .12s,background .2s,border-color .2s;touch-action:manipulation}
+button:not(:disabled):hover{transform:translateY(-2px)}button:not(:disabled):active{transform:translateY(4px) scale(.97);box-shadow:0 0 0 transparent!important}
+.choice,.sound,.secondary{box-shadow:0 4px 0 #d5d9de}.bar,.track span{transition:width .5s cubic-bezier(.3,1.5,.5,1)}
+.buddy svg,.guide{filter:drop-shadow(3px 5px 3px #0004)}.lesson.active,#home,.bubbletalk,.feedback.show{animation:in .35s ease}
+.choice.correct{animation:pop .4s}.choice.wrong{animation:shake .35s}
+@keyframes bob{50%{transform:translateY(-5px)}}@keyframes in{from{opacity:0;transform:translateY(10px)}}@keyframes pop{50%{transform:scale(1.05)}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.map{overflow:hidden;border-radius:22px}.zone{position:absolute;left:0;right:0}.zone span{position:absolute;left:12px;top:6px;font-weight:900;color:#5b6b7a;font-size:13px}
+.map>svg.trail path{stroke:#b08d63}.deco{position:absolute;font-style:normal;animation:sway 4s ease-in-out infinite;transform-origin:bottom}.deco:nth-of-type(3n){animation-delay:-1.5s}
+.guide{position:absolute;top:-8px}.guide.r{left:112px}.guide.l{right:112px}.node b{position:relative;background:#fffc;border-radius:8px;padding:2px 6px}
+.buddy svg.jump{animation:jump .7s}.buddy svg.tilt{animation:tilt .9s}
+@keyframes sway{50%{transform:rotate(5deg)}}@keyframes jump{30%{transform:translateY(-22px) scale(1.05)}55%{transform:translateY(0) scale(1.08,.92)}75%{transform:translateY(-9px)}}@keyframes tilt{30%{transform:rotate(-10deg)}65%{transform:rotate(8deg)}}
+.tray,.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:66px;padding:10px;margin:12px 0;align-content:flex-start}.tray{border-block:2px solid var(--line)}
+.tile{touch-action:none!important;background:white;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #d5d9de;cursor:grab;position:relative;z-index:2}
+.typed{width:100%;font-size:22px;padding:12px;border:2px solid var(--line);border-radius:12px}.keys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}.keys button{min-width:34px;padding:9px 6px;font-size:19px;font-weight:700;background:white;border:2px solid var(--line);border-radius:8px}
+.pop{position:fixed;inset:0;background:#0008;place-items:center;z-index:9;padding:14px}.pop>div{background:white;border-radius:20px;padding:20px;max-width:440px;max-height:92vh;overflow:auto;text-align:center}
+.word{font:inherit;color:inherit;background:none;border:0;border-bottom:3px dotted var(--blue);padding:0 2px;cursor:pointer}.wordinfo{background:#eef9ff;border-radius:12px;padding:12px;margin:12px 0;font-weight:800;min-height:48px}
+#lang button{font:inherit;font-size:13px;background:white;border:2px solid var(--line);border-radius:10px;padding:5px 8px;cursor:pointer}#lang button[aria-pressed="true"]{border-color:var(--blue);background:#eef9ff}.flag{vertical-align:middle;margin-right:2px;border:1px solid #0002}
+.zone{box-shadow:inset 0 14px 18px -12px #0004,inset 0 4px 0 #fff9}.zone>svg{position:absolute;inset:0;width:100%;height:100%}.zone span{z-index:1;background:#fffd;padding:3px 9px;border-radius:9px;box-shadow:0 3px 0 #0002}
+.map>svg.trail path{vector-effect:non-scaling-stroke;fill:none;stroke-linecap:round}.map>svg.trail .shade{stroke:#0003;stroke-width:34;stroke-dasharray:none}.map>svg.trail .edge{stroke:#a9845a;stroke-width:30;stroke-dasharray:none}.map>svg.trail .road{stroke:#e8cd9f;stroke-width:22;stroke-dasharray:none}.map>svg.trail .dash{stroke:#fff9;stroke-width:3;stroke-dasharray:2 14}
+.map .deco{filter:drop-shadow(5px 7px 2px #0004)}.map .deco:nth-of-type(even){scale:.78;opacity:.85}
+.node::before{content:"";position:absolute;left:50%;top:52px;width:108px;height:40px;margin-left:-54px;border-radius:50%;background:#0002;z-index:-1}.node{z-index:1}
+.node button{position:relative;background-image:radial-gradient(circle at 34% 26%,#fff9,#fff0 46%),linear-gradient(#0000 55%,#0002);box-shadow:0 8px 0 var(--dark),0 14px 12px #0005,inset 0 3px 0 #fff7}
+.node button.done-node{box-shadow:0 8px 0 #c79600,0 14px 12px #0005,inset 0 3px 0 #fff7}.node button:disabled{box-shadow:0 8px 0 #aeb4bb,0 14px 12px #0003,inset 0 3px 0 #fff7}
+.msg{display:flex;align-items:center;gap:8px;font:inherit;font-size:19px;text-align:left;background:#f1f4f7;border:0;border-radius:16px;padding:10px 14px;margin:6px 0;max-width:85%}.msg.mine{margin-left:auto;background:#dcf5c8}.msg span,.reply{display:block}.msg small,.reply small{display:block;font-size:13px;font-weight:600;color:var(--muted)}#bbank .reply{width:100%;text-align:left}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="iris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3a0"/><stop offset=".6" stop-color="#f2b705"/><stop offset="1" stop-color="#7a4b00"/></radialGradient><radialGradient id="fur" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd39a"/><stop offset=".55" stop-color="#d9a066"/><stop offset="1" stop-color="#9c6a38"/></radialGradient><radialGradient id="cream" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff4e3"/><stop offset="1" stop-color="#d8c3a2"/></radialGradient><radialGradient id="paw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f0bc80"/><stop offset=".55" stop-color="#c98b4b"/><stop offset="1" stop-color="#8a5a2b"/></radialGradient><radialGradient id="ox" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#a5765a"/><stop offset=".55" stop-color="#6b4432"/><stop offset="1" stop-color="#35211a"/></radialGradient></defs><symbol id="lynx" viewBox="0 0 100 100">
+<path d="M18 46L14 16L40 30ZM82 46L86 16L60 30Z" fill="url(#paw)"/>
+<path d="M14 16L11 2L20 17ZM86 16L89 2L80 17Z" fill="#33241a"><animateTransform attributeName="transform" type="rotate" keyTimes="0;.8;.85;.9;1" values="0 50 40;0 50 40;3 50 40;-3 50 40;0 50 40" dur="5s" repeatCount="indefinite"/></path>
+<path d="M50 24C76 24 86 44 82 62L96 76L76 76C70 90 60 94 50 94S30 90 24 76L4 76L18 62C14 44 24 24 50 24Z" fill="url(#fur)"/>
+<ellipse cx="50" cy="73" rx="23" ry="17" fill="url(#cream)"/>
+<ellipse cx="35" cy="52" rx="7" ry="8" fill="url(#iris)"/><ellipse cx="65" cy="52" rx="7" ry="8" fill="url(#iris)"/>
+<ellipse cx="35" cy="53" rx="3" ry="5" fill="#222"/><ellipse cx="65" cy="53" rx="3" ry="5" fill="#222"/>
+<g fill="#fff"><circle cx="37" cy="49" r="2.4"/><circle cx="67" cy="49" r="2.4"/></g><ellipse cx="35" cy="52" rx="8" ry="0" fill="#d9a066"><animate attributeName="ry" values="0;0;9;0" keyTimes="0;.92;.96;1" dur="4s" repeatCount="indefinite"/></ellipse><ellipse cx="65" cy="52" rx="8" ry="0" fill="#d9a066"><animate attributeName="ry" values="0;0;9;0" keyTimes="0;.92;.96;1" dur="4s" repeatCount="indefinite"/></ellipse><g fill="url(#cream)"><ellipse cx="43" cy="73" rx="10" ry="8"/><ellipse cx="57" cy="73" rx="10" ry="8"/></g><g stroke="#7a5a3c" stroke-width=".8" fill="none" opacity=".8"><path d="M36 71L12 66M36 75L13 78M64 71L88 66M64 75L87 78"/></g><path d="M22 20L30 35L19 38ZM78 20L70 35L81 38Z" fill="#f4c6a8" opacity=".8"/><path d="M43 65H57L50 72Z" fill="#8a4b4b"/>
+<path d="M50 72Q46 81 39 77M50 72Q54 81 61 77M40 30L44 40M50 28V39M60 30L56 40" stroke="#5a3b25" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</symbol><symbol id="ionescu" viewBox="0 0 100 170">
+<ellipse cx="50" cy="166" rx="34" ry="4" fill="#000" opacity=".15"/><g><path d="M70 132Q92 134 90 116" stroke="#d9a066" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="90" cy="115" r="6" fill="#33241a"/><animateTransform attributeName="transform" type="rotate" values="0 70 132;14 70 132;0 70 132;-8 70 132;0 70 132" dur="3s" repeatCount="indefinite"/></g>
+<path d="M36 136V158M64 136V158" stroke="#d9a066" stroke-width="16" stroke-linecap="round"/>
+<ellipse cx="33" cy="161" rx="13" ry="7" fill="url(#paw)"/><ellipse cx="67" cy="161" rx="13" ry="7" fill="url(#paw)"/>
+<path d="M32 100Q16 112 18 130" stroke="#d9a066" stroke-width="13" fill="none" stroke-linecap="round"/><g><path d="M68 100Q88 98 90 74" stroke="#d9a066" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="90" cy="73" r="8" fill="url(#cream)"/><animateTransform attributeName="transform" type="rotate" values="0 68 100;18 68 100;-6 68 100;18 68 100;0 68 100;0 68 100" dur="4s" repeatCount="indefinite"/></g>
+<ellipse cx="50" cy="118" rx="26" ry="31" fill="url(#fur)"/><ellipse cx="50" cy="123" rx="15" ry="21" fill="url(#cream)"/>
+<ellipse cx="50" cy="96" rx="24" ry="7" fill="#000" opacity=".18"/><path d="M38 102L43 116L47 106L50 120L53 106L57 116L62 102Z" fill="url(#cream)"/>
+<g fill="#7a4b25" opacity=".55"><circle cx="30" cy="118" r="2.5"/><circle cx="33" cy="128" r="2"/><circle cx="70" cy="118" r="2.5"/><circle cx="67" cy="128" r="2"/></g>
+<path d="M29 159v7M34 159v8M63 159v8M68 159v7" stroke="#6b431f" stroke-width="1.3" stroke-linecap="round"/>
+<use href="#lynx" width="100" height="100"/></symbol><symbol id="miheal" viewBox="0 0 100 170"><ellipse cx="50" cy="166" rx="34" ry="4" fill="#000" opacity=".15"/>
+<path d="M37 130V156M63 130V156" stroke="#5b3a29" stroke-width="17" stroke-linecap="round"/><ellipse cx="35" cy="161" rx="12" ry="6" fill="#222"/><ellipse cx="65" cy="161" rx="12" ry="6" fill="#222"/>
+<path d="M28 94Q12 108 17 128M72 94Q90 92 89 70" stroke="#5b3a29" stroke-width="14" fill="none" stroke-linecap="round"/>
+<ellipse cx="50" cy="112" rx="30" ry="34" fill="url(#ox)"/>
+<path d="M28 36Q4 34 7 6Q16 24 34 24ZM72 36Q96 34 93 6Q84 24 66 24Z" fill="url(#cream)" stroke="#8a7a62" stroke-width="1.5"/>
+<ellipse cx="18" cy="45" rx="11" ry="6" fill="url(#ox)"/><ellipse cx="82" cy="45" rx="11" ry="6" fill="url(#ox)"/>
+<ellipse cx="50" cy="52" rx="30" ry="34" fill="url(#ox)"/><ellipse cx="50" cy="72" rx="23" ry="16" fill="url(#paw)"/>
+<circle cx="38" cy="47" r="6" fill="#222"/><circle cx="62" cy="47" r="6" fill="#222"/><circle cx="40" cy="45" r="2" fill="#fff"/><circle cx="64" cy="45" r="2" fill="#fff"/>
+<ellipse cx="41" cy="70" rx="3" ry="4" fill="#4a2c20"/><ellipse cx="59" cy="70" rx="3" ry="4" fill="#4a2c20"/><path d="M41 80Q50 86 59 80" stroke="#4a2c20" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol></svg>
+<header><div class="brand"><svg width="38" height="38" style="vertical-align:middle" role="img" aria-label="Ионеску"><use href="#lynx"/></svg> Ромыняскэ <small style="font-size:12px;color:var(--muted)">v4.7 beta</small></div><div class="stats"><div id="lang" role="group" aria-label="Native language" style="display:flex;gap:4px;flex-wrap:wrap"><button type="button" data-lang="en" onclick="setLang('en')"><svg class="flag" viewBox="0 0 60 30" width="26" height="13" aria-hidden="true"><path fill="#012169" d="M0 0H60V30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0L60 30M60 0L0 30"/><path stroke="#C8102E" stroke-width="2.5" d="M0 0L60 30M60 0L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0V30M0 15H60"/><path stroke="#C8102E" stroke-width="6" d="M30 0V30M0 15H60"/></svg> English</button><button type="button" data-lang="ro" onclick="setLang('ro')"><svg class="flag" viewBox="0 0 60 30" width="26" height="13" aria-hidden="true"><path fill="#0046ae" d="M0 0H20V30H0z"/><path fill="#ffd200" d="M20 0H40V30H20z"/><path fill="#cc092f" d="M40 0H60V30H40z"/></svg><svg class="flag" viewBox="0 0 60 30" width="26" height="13" aria-hidden="true"><path fill="#0046ae" d="M0 0H20V30H0z"/><path fill="#ffd200" d="M20 0H40V30H20z"/><path fill="#cc092f" d="M40 0H60V30H40z"/><path fill="#8a5a2b" d="M23 8Q30 13 37 8L35 22L30 26L25 22Z"/></svg> Română</button><button type="button" data-lang="cy" onclick="setLang('cy')"><svg class="flag" viewBox="0 0 60 30" width="26" height="13" aria-hidden="true"><path fill="#de0000" d="M0 0H60V30H0z"/><path fill="#009a44" d="M0 11H60V19H0z"/><path fill="none" stroke="#ffd700" stroke-width="1.5" d="M9 3Q16 4 14 8Q11 11 7 8M7 9L5 11M8 3L14 10"/></svg> Ромынэ</button><button type="button" data-lang="es" onclick="setLang('es')"><svg class="flag" viewBox="0 0 60 30" width="26" height="13" aria-hidden="true"><path fill="#c60b1e" d="M0 0H60V30H0z"/><path fill="#ffc400" d="M0 8H60V22H0z"/></svg> Español</button><button type="button" data-lang="mx" onclick="setLang('mx')"><svg class="flag" viewBox="0 0 60 30" width="26" height="13" aria-hidden="true"><path fill="#006847" d="M0 0H20V30H0z"/><path fill="#fff" d="M20 0H40V30H20z"/><path fill="#ce1126" d="M40 0H60V30H40z"/><circle cx="30" cy="15" r="5" fill="#8a5a2b"/></svg> Español (MX)</button><button type="button" data-lang="pt" onclick="setLang('pt')"><svg class="flag" viewBox="0 0 60 30" width="26" height="13" aria-hidden="true"><path fill="#046a38" d="M0 0H24V30H0z"/><path fill="#da291c" d="M24 0H60V30H24z"/><circle cx="24" cy="15" r="7" fill="#ffe900"/><circle cx="24" cy="15" r="3.5" fill="#da291c"/></svg> Português</button></div><div class="stat">🔥 <span id="streak">0</span></div><div class="stat">⚡ <span id="xp">0</span> XP</div></div></header>
+<main><section>
+<div id="home">
+<h1>Your learning path</h1><div class="sub">Start with the letters and sounds. Learn to read Modern Romanian Cyrillic step by step.</div>
+<div class="buddy"><svg width="70" height="119" aria-hidden="true"><use href="#ionescu"/></svg><div class="bubbletalk" id="hello" aria-live="polite"></div></div>
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="pass" type="password" inputmode="numeric" aria-label="Admin password" placeholder="Admin password" style="font:inherit;padding:9px;border:2px solid var(--line);border-radius:10px;width:170px" onkeydown="if(event.key==='Enter')admit()"><button class="secondary" onclick="admit()">OK</button><span id="adminmsg" aria-live="polite"></span></div>
+<div style="margin-bottom:8px"><button class="primary" id="review" onclick="startReview()"></button> <span id="reviewmsg" aria-live="polite"></span></div>
+<div id="units"></div>
+</div>
+<div class="lesson" id="lesson">
+<div class="lessonTop"><button class="secondary" onclick="leaveLesson()">✕</button><div class="track"><span id="lessonBar"></span></div><span id="step">1/5</span></div>
+<div id="meet" style="display:none;text-align:center"><svg width="110" height="187" aria-hidden="true"><use href="#ionescu"/></svg><svg width="110" height="187" role="img" aria-label="Михял"><use href="#miheal"/></svg><div class="bubbletalk" id="meettalk"></div><p><button class="primary" id="meetgo"></button></p></div><div id="learn" style="display:none"><div class="prompt" id="learntitle"></div><div class="choices" id="learnlist"></div><button class="primary" id="learngo"></button></div><div id="build" style="display:none"><div class="prompt" id="bq"></div><div class="letter" id="bsrc" style="font-size:28px"></div><div id="bans" class="tray"></div><div id="bbank" class="bank"></div><div id="btype"></div><div class="wordinfo" id="bword" aria-live="polite"></div><div class="feedback" id="bfb"></div><div class="buddy"><svg width="70" height="119" aria-hidden="true"><use href="#ionescu"/></svg><div class="bubbletalk" id="bcheer" aria-live="polite"></div></div><button class="primary" id="bgo"></button></div>
+<div id="kbpop" class="pop" style="display:none" role="dialog" aria-modal="true"><div><svg width="80" height="136" aria-hidden="true"><use href="#ionescu"/></svg><p id="kbtext"></p><div id="kbdemo"></div><button class="primary" id="kbclose"></button></div></div><div id="exercise"><button type="button" class="secondary" id="peek" onclick="peek()"></button><div class="prompt" id="prompt"></div><div class="letter" id="letter"></div><div class="roman" id="roman"></div>
+<div class="soundrow" id="soundRow"><button class="sound" onclick="speakCurrent()">🔊 Hear the sound</button><button class="sound" id="slowButton" onclick="speakCurrent(true)">🐢 Hear slowly</button></div>
+<div id="micArea"></div><div class="choices" id="choices"></div><div class="feedback" id="feedback"></div><div class="buddy"><svg width="70" height="119" aria-hidden="true"><use href="#ionescu"/></svg><div class="bubbletalk" id="cheer" aria-live="polite"></div><svg class="pal" width="70" height="119" style="display:none" role="img" aria-label="Михял"><use href="#miheal"/></svg></div>
+<div class="bottom"><span style="color:var(--muted);font-size:13px" id="hint">Choose the correct sound.</span><button class="primary" id="check" onclick="checkAnswer()" disabled>CHECK</button></div></div>
+<div class="done" id="done" style="display:none"><div class="big">🎉</div><svg width="110" height="187" aria-hidden="true"><use href="#ionescu"/></svg><h2>Lesson complete!</h2><p><b>Ионеску:</b> Феличитэрь!<br><small id="congrats"></small></p><p id="earned"></p><button class="primary" onclick="finishLesson()">CONTINUE</button></div>
+</div></section>
+<aside class="side"><h3>Daily goal</h3><div class="progress"><div class="bar" id="dailyBar"></div></div><p><b id="daily">0 / 20 XP</b><br>Earn XP by completing exercises.</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Speaking practice</h3><p>You can use your microphone to try saying a letter. Your browser may ask for microphone permission.</p><label><input type="checkbox" id="noSpeak" onchange="setNoSpeak(this.checked)"> I can't speak or use a microphone</label>
+<label><input type="checkbox" id="noHear" onchange="setNoHear(this.checked)"> I can't hear audio</label>
+<p id="modeText">Speaking and listening exercises are enabled. You can switch either off at any time.</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Fresh questions</h3><p>Each lesson is generated from a question bank. Letter prompts and answer choices are shuffled, and recent lesson sequences are avoided so replaying is less repetitive.</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Course note</h3><p>This course teaches the Modern Romanian Cyrillic alphabet used in Transnistria. The language is Romanian, not Russian.</p><p><b>Pronunciation:</b> Audio uses your device's Romanian voice if one is installed. Browser speech support varies.</p></aside></main>
+<script>
+const letterBank=[
+ {l:"А а",r:"A a",sound:"a",ipa:"/a/",example:"a clear open vowel, like a in father",kind:"vowel"},
+ {l:"М м",r:"M m",sound:"m",ipa:"/m/",example:"m as in moon",kind:"consonant"},
+ {l:"О о",r:"O o",sound:"o",ipa:"/o/",example:"a clear o vowel",kind:"vowel"},
+ {l:"Т т",r:"T t",sound:"t",ipa:"/t/",example:"t as in stop",kind:"consonant"},
+ {l:"Б б",r:"B b",sound:"b",ipa:"/b/",example:"b as in book",kind:"consonant"},
+ {l:"В в",r:"V v",sound:"v",ipa:"/v/",example:"v as in van",kind:"consonant"},
+ {l:"Д д",r:"D d",sound:"d",ipa:"/d/",example:"d as in dog",kind:"consonant"},
+ {l:"Н н",r:"N n",sound:"n",ipa:"/n/",example:"n as in no",kind:"consonant"},
+ {l:"П п",r:"P p",sound:"p",ipa:"/p/",example:"p as in pen",kind:"consonant"},
+ {l:"Г г",r:"G g (hard)",sound:"g",say:"g",ipa:"/g/",example:"g as in go",kind:"consonant"},
+ {l:"З з",r:"Z z",sound:"z",say:"z",ipa:"/z/",example:"z as in zoo",kind:"consonant"},
+ {l:"К к",r:"C c / K k",sound:"k",say:"c",ipa:"/k/",example:"k as in sky",kind:"consonant"},
+ {l:"Л л",r:"L l",sound:"l",say:"l",ipa:"/l/",example:"l as in leaf",kind:"consonant"},
+ {l:"Р р",r:"R r",sound:"rolled r",say:"r",ipa:"/r/",example:"a tapped or rolled r",kind:"consonant"},
+ {l:"С с",r:"S s",sound:"s",say:"s",ipa:"/s/",example:"s as in sun",kind:"consonant"},
+ {l:"Ф ф",r:"F f",sound:"f",say:"f",ipa:"/f/",example:"f as in fun",kind:"consonant"},
+ {l:"Ж ж",r:"J j",sound:"zh",say:"j",ipa:"/ʒ/",example:"like s in measure",kind:"consonant"},
+ {l:"Ӂ ӂ",r:"G g (before e, i)",sound:"j as in jam",say:"ge",ipa:"/d͡ʒ/",example:"j as in jam",kind:"consonant"},
+ {l:"Ц ц",r:"Ț ț",sound:"ts",say:"ț",ipa:"/t͡s/",example:"ts as in cats",kind:"consonant"},
+ {l:"Ч ч",r:"C c (before e, i)",sound:"ch",say:"ce",ipa:"/t͡ʃ/",example:"ch as in chip",kind:"consonant"},
+ {l:"Ш ш",r:"Ș ș",sound:"sh",say:"ș",ipa:"/ʃ/",example:"sh as in ship",kind:"consonant"},
+ {l:"Х х",r:"H h",sound:"h",say:"h",ipa:"/h/",example:"h as in hat",kind:"consonant"},
+ {l:"Е е",r:"E e",sound:"e",say:"e",ipa:"/e/",example:"e as in met",kind:"vowel"},
+ {l:"У у",r:"U u",sound:"oo",say:"u",ipa:"/u/",example:"oo as in food",kind:"vowel"},
+ {l:"Ы ы",r:"Î î / Â â",sound:"î",say:"î",ipa:"/ɨ/",example:"a central vowel with unrounded lips",kind:"vowel"},
+ {l:"Э э",r:"Ă ă",sound:"ă",say:"ă",ipa:"/ə/",example:"like a in about",kind:"vowel"},
+ {l:"Ю ю",r:"Iu iu",sound:"yu",say:"iu",ipa:"/ju/",example:"like the word you",kind:"vowel combination"},
+ {l:"Я я",r:"Ia ia",sound:"ya",say:"ia",ipa:"/ja/",example:"ya as in yard",kind:"vowel combination"},
+ {l:"И и",r:"I i",sound:"ee",say:"i",ipa:"/i/",example:"ee as in see",kind:"vowel"},
+ {l:"Й й",r:"I i (short, gliding)",sound:"short y",say:"i",ipa:"/j/",example:"y as in boy",kind:"semivowel"},
+ {l:"Ь ь",r:"-i (soft ending)",sound:"soft ending",say:"",ipa:"/ʲ/",example:"softens the consonant before it",kind:"soft sign"}
+];
+const byLetter=c=>letterBank.find(x=>x.l[0]===c);
+const words=[["мамэ","mamă","mother"],["апэ","apă","water"],["касэ","casă","house"],["лапте","lapte","milk"],["карте","carte","book"],["фрате","frate","brother"],["соаре","soare","sun"],["флоаре","floare","flower"]].map(w=>({l:w[0],r:w[1],en:w[2],sound:w[1],say:w[1],ipa:"",example:"it means "+w[2],kind:"word"}));
+const mk=t=>t.split('|').map(x=>{const [l,r,en]=x.split(';');return {l,r,en,sound:r,say:r,ipa:'',example:'it means '+en,kind:'word'}});
+const animals=mk('писикэ;pisică;cat|кыне;câine;dog|рыс;râs;lynx|урс;urs;bear|луп;lup;wolf|кал;cal;horse');
+const food=mk('мэр;măr;apple|брынзэ;brânză;cheese|мьере;miere;honey|оу;ou;egg|пеште;pește;fish|лапте;lapte;milk');
+const greetings=mk('Салут!;Salut!;Hi!|Бунэ зиуа!;Bună ziua!;Good day!|Мулцумеск!;Mulțumesc!;Thank you!|Ла реведере!;La revedere!;Goodbye!|Че май фачь?;Ce mai faci?;How are you?|Те юбеск!;Te iubesc!;I love you!');
+const sentences=mk('Еу бяу апэ.;Eu beau apă.;I drink water.|Ам о писикэ.;Am o pisică.;I have a cat.|Ачастэ касэ есте маре.;Această casă este mare.;This house is big.|Мэ нумеск Ионеску.;Mă numesc Ionescu.;My name is Ionescu.|Урсул есте маре.;Ursul este mare.;The bear is big.|Мама читеште.;Mama citește.;Mum is reading.');
+const blanks=[['Еу бяу ___.','апэ','касэ','карте','Eu beau apă.','I drink water.'],['Еу читеск о ___.','карте','апэ','масэ','Eu citesc o carte.','I read a book.'],['Писика бя ___.','лапте','карте','касэ','Pisica bea lapte.','The cat drinks milk.'],['Мама есте ын ___.','касэ','апэ','лапте','Mama este în casă.','Mum is in the house.'],['Еу ___ Ионеску.','сунт','есте','ешть','Eu sunt Ionescu.','I am Ionescu.'],['Ту ___ фрателе меу.','ешть','сунт','есте','Tu ești fratele meu.','You are my brother.']].map(([l,a,b,c,r,en])=>({l,a,opts:[a,b,c],r,en,full:l.replace('___',a),say:r,sound:r,ipa:'',example:'',kind:'blank'}));
+const tokens=mk('вокалэ (vowel);vocală;vowel|консоанэ (consonant);consoană;consonant|вокалэ;vocală;vowel|консоанэ;consoană;consonant|касэ;casă;house|карте;carte;book|апэ;apă;water|лапте;lapte;milk|масэ;masă;table|сунт;sunt;am|есте;este;is|ешть;ești;are');
+const groups=[
+['АМОТ','мама;mama;mum|тата;tata;dad|атом;atom;atom|ом;om;person|тот;tot;all'],
+['ИСЕР','маре;mare;big|мере;mere;apples|сора;sora;the sister'],
+['НЛУП','луп;lup;wolf|нас;nas;nose|луна;luna;the moon|пом;pom;fruit tree'],
+['КДВЭ','апэ;apă;water|касэ;casă;house|вакэ;vacă;cow|кадоу;cadou;gift'],
+['БГФЗ','брад;brad;fir tree|гард;gard;fence|фаг;fag;beech|зид;zid;wall'],
+['ШЦЧЖ','шапте;șapte;seven|царэ;țară;country|чинч;cinci;five|жос;jos;down'],
+['ӁХЫЬ','ӂем;gem;jam|хартэ;hartă;map|мынэ;mână;hand|лупь;lupi;wolves'],
+['ЮЯЙ','юбире;iubire;love|ятэ;iată;look|дой;doi;two']];
+const unitData=[];
+groups.forEach(([letters,list],i)=>{const w=mk(list);words.push(...w);
+unitData.push(['Letters '+[...letters].join(' '),letters,null,'Literele '+[...letters].join(' ')],['Words '+(i+1),'',w,'Cuvinte '+(i+1)])});
+unitData.push(["Animals","",animals,"Animale"],["Food","",food,"Mâncare"],["Greetings","",greetings,"Saluturi"],["Sentences","",sentences,"Propoziții"],["Fill in the blanks","",blanks,"Completează"]);
+['АБВГДЕЖӁЗИЙ','КЛМНОПРСТУ','ФХЦЧШЫЬЭЮЯ'].forEach((l,i)=>unitData.push(['Alphabet review '+(i+1),l,null,'Recapitulare alfabet '+(i+1)]));
+[['Family','Familie','мамэ;mamă;mother|татэ;tată;father|фрате;frate;brother|сорэ;soră;sister|буник;bunic;grandfather|буникэ;bunică;grandmother'],
+['Numbers','Numere','уну;unu;one|дой;doi;two|трей;trei;three|патру;patru;four|чинч;cinci;five|шасе;șase;six|шапте;șapte;seven|опт;opt;eight|ноуэ;nouă;nine|зече;zece;ten'],
+['Colours','Culori','рошу;roșu;red|албастру;albastru;blue|верде;verde;green|галбен;galben;yellow|алб;alb;white|негру;negru;black'],
+['At home','Acasă','масэ;masă;table|скаун;scaun;chair|пат;pat;bed|ушэ;ușă;door|ферястрэ;fereastră;window|чяс;ceas;clock']].forEach(([en,ro,list])=>{const w=mk(list);words.push(...w);unitData.push([en,'',w,ro])});
+[['native','Translate from Cyrillic','Tradu din chirilică'],['cyr','Translate into Cyrillic','Tradu în chirilică'],['gap','Drag and fill','Trage și completează'],['type','Type it','Scrie']].forEach(([mode,en,ro])=>unitData.push([en,'',{mode},ro]));
+[['The body','Corpul','кап;cap;head|окь;ochi;eye|нас;nas;nose|гурэ;gură;mouth|мынэ;mână;hand|пичор;picior;leg'],
+['Clothes','Haine','кэмашэ;cămașă;shirt|пантофь;pantofi;shoes|пэлэрие;pălărie;hat|рокие;rochie;dress|фулар;fular;scarf'],
+['Weather','Vremea','плоае;ploaie;rain|соаре;soare;sun|вынт;vânt;wind|нор;nor;cloud|зэпадэ;zăpadă;snow'],
+['School','Școala','шкоалэ;școală;school|класэ;clasă;classroom|крейон;creion;pencil|карте;carte;book|професор;profesor;teacher'],
+['The city','Orașul','ораш;oraș;city|страдэ;stradă;street|парк;parc;park|магазин;magazin;shop|гарэ;gară;station'],
+['Actions','Acțiuni','а мерӂе;a merge;to go|а мынка;a mânca;to eat|а бя;a bea;to drink|а дорми;a dormi;to sleep|а чити;a citi;to read|а скрие;a scrie;to write'],
+['Polite words','Cuvinte politicoase','Бунэ диминяца!;Bună dimineața!;Good morning!|Ноапте бунэ!;Noapte bună!;Good night!|Те рог.;Te rog.;Please.|Скузаць-мэ.;Scuzați-mă.;Excuse me.|Да.;Da.;Yes.|Ну.;Nu.;No.']].forEach(([en,ro,list])=>{const w=mk(list);words.push(...w);unitData.push([en,'',w,ro])});
+{const letters=unitData.filter(u=>u[1]),rest=unitData.filter(u=>!u[1]);
+letters.splice(8,0,['The special letter Ӂ','ӁЖЧГ',null,'Litera specială Ӂ']);
+unitData.length=0;unitData.push(...letters,...rest);}
+[["Nature", "Natură", "пэдуре;pădure;forest|рыу;râu;stream|мунте;munte;mountain|лак;lac;lake|чер;cer;sky|пятрэ;piatră;stone"], ["Fruit and vegetables", "Fructe și legume", "парэ;pară;pear|прунэ;prună;plum|чиряшэ;cireașă;cherry|рошие;roșie;tomato|картоф;cartof;potato|чяпэ;ceapă;onion"], ["In the kitchen", "În bucătărie", "фарфурие;farfurie;plate|лингурэ;lingură;spoon|фуркулицэ;furculiță;fork|куцит;cuțit;knife|пахар;pahar;glass|чяшкэ;ceașcă;cup"], ["Transport", "Transport", "машинэ;mașină;car|трен;tren;train|аутобуз;autobuz;bus|авион;avion;plane|бичиклетэ;bicicletă;bicycle|вапор;vapor;ship"], ["Days of the week", "Zilele săptămânii", "лунь;luni;Monday|марць;marți;Tuesday|мьеркурь;miercuri;Wednesday|жой;joi;Thursday|винерь;vineri;Friday|сымбэтэ;sâmbătă;Saturday|думиникэ;duminică;Sunday"], ["Time of day", "Momentele zilei", "зи;zi;day|ноапте;noapte;night|диминяцэ;dimineață;morning|сярэ;seară;evening|ан;an;year"], ["Feelings", "Sentimente", "феричит;fericit;happy|трист;trist;sad|обосит;obosit;tired|флэмынд;flămând;hungry|сетос;setos;thirsty"], ["Jobs", "Meserii", "медик;medic;doctor|букэтар;bucătar;cook|шофер;șofer;driver|фермиер;fermier;farmer|полицист;polițist;police officer"], ["Describing words", "Însușiri", "мик;mic;small|ноу;nou;new|калд;cald;warm|рече;rece;cold|фрумос;frumos;beautiful|бун;bun;good"], ["Useful phrases", "Expresii utile", "Кум те кямэ?;Cum te cheamă?;What is your name?|Унде ешть?;Unde ești?;Where are you?|Мь-е фоаме.;Mi-e foame.;I am hungry.|Ну ынцелег.;Nu înțeleg.;I do not understand.|Кыт костэ?;Cât costă?;How much is it?"]].forEach(([en,ro,list])=>{const w=mk(list);words.push(...w);unitData.push([en,'',w,ro])});
+const CHAT={"a": ["Салут! Че май фачь?", "Salut! Ce mai faci?", "Hi! How are you?"], "b": ["Бине, мулцумеск. Ши ту?", "Bine, mulțumesc. Și tu?", "Fine, thank you. And you?"], "c": ["Кум те кямэ?", "Cum te cheamă?", "What is your name?"], "d": ["Мэ нумеск Ана.", "Mă numesc Ana.", "My name is Ana."], "e": ["Ымь паре бине!", "Îmi pare bine!", "Nice to meet you!"], "f": ["Ши мие ымь паре бине.", "Și mie îmi pare bine.", "Nice to meet you too."], "g": ["Де унде ешть?", "De unde ești?", "Where are you from?"], "h": ["Сунт дин Тираспол.", "Sunt din Tiraspol.", "I am from Tiraspol."], "i": ["Че дорешть?", "Ce dorești?", "What would you like?"], "j": ["Ун чай, те рог.", "Un ceai, te rog.", "A tea, please."], "k": ["Ку захэр?", "Cu zahăr?", "With sugar?"], "l": ["Да, пуцин.", "Da, puțin.", "Yes, a little."], "m": ["Пофтим!", "Poftim!", "Here you are!"], "n": ["Мулцумеск!", "Mulțumesc!", "Thank you!"], "p": ["Зече лей.", "Zece lei.", "Ten lei."], "q": ["Унде есте гара?", "Unde este gara?", "Where is the station?"], "r": ["Мерӂець ынаинте.", "Mergeți înainte.", "Go straight ahead."], "s": ["Есте департе?", "Este departe?", "Is it far?"], "t": ["Ну, есте апроапе.", "Nu, este aproape.", "No, it is near."], "u": ["Ла реведере!", "La revedere!", "Goodbye!"], "v": ["Ць-е фоаме?", "Ți-e foame?", "Are you hungry?"], "x": ["Да, мь-е фоаме.", "Da, mi-e foame.", "Yes, I am hungry."], "y": ["Врей пыне ши брынзэ?", "Vrei pâine și brânză?", "Do you want bread and cheese?"], "z": ["Да, те рог.", "Da, te rog.", "Yes, please."], "A": ["Ноапте бунэ!", "Noapte bună!", "Good night!"], "B": ["Сомн ушор!", "Somn ușor!", "Sleep well!"]};
+[["Chat: Hello", "Conversație: salut", "ionescu", ["abph", "cdtj", "efpl", "uuxl"]], ["Chat: At the café", "Conversație: la cafenea", "miheal", ["ijht", "klhu", "mndt", "pndt"]], ["Chat: Finding the way", "Conversație: drumul", "ionescu", ["ghlj", "qrjd", "stdj", "uuxp"]], ["Chat: At home", "Conversație: acasă", "miheal", ["vxhp", "yztd", "ABhp"]]].forEach(([en,ro,who,turns])=>unitData.push([en,'',{mode:'chat',who,turns},ro]));
+const questionHistory=[];
+let lessons=[];
+function shuffle(list){let a=list.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let lang='en';
+// Romanian Latin to Modern Cyrillic, so the interface has one source text.
+function cyr(t){return t.replace(/[A-Za-zĂÂÎȘȚăâîșț]+/g,w=>{
+ if(/^(XP|iPhone|iPad|Gboard|Android|OK)$/.test(w))return w;
+ if(w==='Fluviul')return 'Флувиул';
+ let x=w.toLowerCase();
+ if(x.length>2&&/[^aeiouăâî]i$/.test(x))x=x.slice(0,-1)+'ь';
+ x=x.replace(/ii$/,'ий');
+ const rules=[[/che/g,'ке'],[/chi/g,'ки'],[/ghe/g,'ге'],[/ghi/g,'ги'],[/cea/g,'чя'],[/cia/g,'чя'],[/cio/g,'чо'],[/gea/g,'ӂя'],[/gia/g,'ӂя'],[/gio/g,'ӂо'],[/ce/g,'че'],[/ci/g,'чи'],[/cь/g,'чь'],[/ge/g,'ӂе'],[/gi/g,'ӂи'],[/gь/g,'ӂь'],[/ea/g,'я'],[/ia/g,'я'],[/iu/g,'ю'],[/^ie/,'е']];
+ rules.forEach(([a,b])=>x=x.replace(a,b));
+ const map={a:'а',ă:'э',â:'ы',î:'ы',b:'б',c:'к',d:'д',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',r:'р',s:'с',ș:'ш',t:'т',ț:'ц',u:'у',v:'в',x:'кс',y:'й',z:'з'};
+ x=[...x].map(c=>map[c]||c).join('');
+ return w[0]!==w[0].toLowerCase()?x[0].toUpperCase()+x.slice(1):x;
+})}
+const DICT={"mum":["mamá","mãe"],"dad":["papá","pai"],"atom":["átomo","átomo"],"person":["persona","pessoa"],"all":["todo","tudo"],"big":["grande","grande"],"apples":["manzanas","maçãs"],"the sister":["la hermana","a irmã"],"wolf":["lobo","lobo"],"nose":["nariz","nariz"],"the moon":["la luna","a lua"],"fruit tree":["árbol frutal","árvore de fruto"],"water":["agua","água"],"house":["casa","casa"],"cow":["vaca","vaca"],"gift":["regalo","presente"],"fir tree":["abeto","abeto"],"fence":["valla","cerca"],"beech":["haya","faia"],"wall":["muro","muro"],"seven":["siete","sete"],"country":["país","país"],"five":["cinco","cinco"],"down":["abajo","abaixo"],"jam":["mermelada","compota"],"map":["mapa","mapa"],"hand":["mano","mão"],"wolves":["lobos","lobos"],"love":["amor","amor"],"look":["mira","olha"],"two":["dos","dois"],"cat":["gato","gato"],"dog":["perro","cão"],"lynx":["lince","lince"],"bear":["oso","urso"],"horse":["caballo","cavalo"],"apple":["manzana","maçã"],"cheese":["queso","queijo"],"honey":["miel","mel"],"egg":["huevo","ovo"],"fish":["pez","peixe"],"milk":["leche","leite"],"Hi!":["¡Hola!","Olá!"],"Good day!":["¡Buenos días!","Bom dia!"],"Thank you!":["¡Gracias!","Obrigado!"],"Goodbye!":["¡Adiós!","Adeus!"],"How are you?":["¿Cómo estás?","Como estás?"],"I love you!":["¡Te quiero!","Amo-te!"],"I drink water.":["Yo bebo agua.","Eu bebo água."],"I have a cat.":["Tengo un gato.","Tenho um gato."],"This house is big.":["Esta casa es grande.","Esta casa é grande."],"The bear is big.":["El oso es grande.","O urso é grande."],"My name is Ionescu.":["Me llamo Ionescu.","Chamo-me Ionescu."],"Mum is reading.":["Mamá está leyendo.","A mãe está a ler."],"I read a book.":["Leo un libro.","Leio um livro."],"The cat drinks milk.":["El gato bebe leche.","O gato bebe leite."],"Mum is in the house.":["Mamá está en la casa.","A mãe está em casa."],"You are my brother.":["Tú eres mi hermano.","Tu és o meu irmão."],"I am Ionescu.":["Yo soy Ionescu.","Eu sou o Ionescu."],"The sun is in the sky.":["El sol está en el cielo.","O sol está no céu."],"mother":["madre","mãe"],"father":["padre","pai"],"brother":["hermano","irmão"],"sister":["hermana","irmã"],"grandfather":["abuelo","avô"],"grandmother":["abuela","avó"],"one":["uno","um"],"three":["tres","três"],"four":["cuatro","quatro"],"six":["seis","seis"],"eight":["ocho","oito"],"nine":["nueve","nove"],"ten":["diez","dez"],"red":["rojo","vermelho"],"blue":["azul","azul"],"green":["verde","verde"],"yellow":["amarillo","amarelo"],"white":["blanco","branco"],"black":["negro","preto"],"table":["mesa","mesa"],"chair":["silla","cadeira"],"bed":["cama","cama"],"door":["puerta","porta"],"window":["ventana","janela"],"clock":["reloj","relógio"],"book":["libro","livro"],"sun":["sol","sol"],"flower":["flor","flor"],"head":["cabeza","cabeça"],"eye":["ojo","olho"],"mouth":["boca","boca"],"leg":["pierna","perna"],"shirt":["camisa","camisa"],"shoes":["zapatos","sapatos"],"hat":["sombrero","chapéu"],"dress":["vestido","vestido"],"scarf":["bufanda","cachecol"],"rain":["lluvia","chuva"],"wind":["viento","vento"],"cloud":["nube","nuvem"],"snow":["nieve","neve"],"school":["escuela","escola"],"classroom":["aula","sala de aula"],"pencil":["lápiz","lápis"],"teacher":["profesor","professor"],"city":["ciudad","cidade"],"street":["calle","rua"],"park":["parque","parque"],"shop":["tienda","loja"],"station":["estación","estação"],"to go":["ir","ir"],"to eat":["comer","comer"],"to drink":["beber","beber"],"to sleep":["dormir","dormir"],"to read":["leer","ler"],"to write":["escribir","escrever"],"Good morning!":["¡Buenos días!","Bom dia!"],"Good night!":["¡Buenas noches!","Boa noite!"],"Please.":["Por favor.","Por favor."],"Excuse me.":["Perdón.","Com licença."],"Yes.":["Sí.","Sim."],"No.":["No.","Não."],"vowel":["vocal","vogal"],"consonant":["consonante","consoante"],"short y":["i corta","i breve"],"soft ending":["final suave","final suave"],"j as in jam":["como en «jam» inglés","como em «jam» inglês"],"rolled r":["r vibrante","r vibrante"],"First letters":["Primeras letras","Primeiras letras"],"Animals":["Animales","Animais"],"Food":["Comida","Comida"],"Greetings":["Saludos","Saudações"],"Sentences":["Frases","Frases"],"Fill in the blanks":["Completa los huecos","Preenche os espaços"],"Family":["Familia","Família"],"Numbers":["Números","Números"],"Colours":["Colores","Cores"],"At home":["En casa","Em casa"],"Translate from Cyrillic":["Traducir del cirílico","Traduzir do cirílico"],"Translate into Cyrillic":["Traducir al cirílico","Traduzir para cirílico"],"Drag and fill":["Arrastra y completa","Arrasta e completa"],"Type it":["Escríbelo","Escreve"],"The body":["El cuerpo","O corpo"],"Clothes":["Ropa","Roupa"],"Weather":["El tiempo","O tempo"],"School":["La escuela","A escola"],"The city":["La ciudad","A cidade"],"Actions":["Acciones","Ações"],"Polite words":["Palabras de cortesía","Palavras de cortesia"],"The special letter Ӂ":["La letra especial Ӂ","A letra especial Ӂ"],"Smart review":["Repaso inteligente","Revisão inteligente"],"Forest":["Bosque","Floresta"],"Village":["Pueblo","Aldeia"],"Mountains":["Montañas","Montanhas"],"River":["Río","Rio"],"Hilltop":["Colina","Colina"],"Unit":["Unidad","Unidade"],"START":["EMPEZAR","COMEÇAR"],"REPLAY":["REPETIR","REPETIR"],"CHECK":["COMPROBAR","VERIFICAR"],"CONTINUE":["CONTINUAR","CONTINUAR"],"FINISH":["TERMINAR","TERMINAR"],"🔁 SMART REVIEW":["🔁 REPASO","🔁 REVISÃO"],"Blend letters into real Romanian words":["Lee palabras rumanas","Lê palavras romenas"],"Finish level 1 first.":["Termina primero el nivel 1.","Termina primeiro o nível 1."],"Tap an answer to hear it and choose it.":["Toca una respuesta para oírla y elegirla.","Toca numa resposta para a ouvir e escolher."],"Choose the correct answer.":["Elige la respuesta correcta.","Escolhe a resposta certa."],"Speaking practice is turned off.":["La práctica oral está desactivada.","A prática oral está desligada."],"Try saying it":["Intenta decirlo","Tenta dizer"],"Start speaking":["Hablar","Falar"],"Optional pronunciation practice.":["Práctica opcional de pronunciación.","Prática opcional de pronúncia."],"Correct! ":["¡Correcto! ","Certo! "],"Not quite. ":["No del todo. ","Quase. "],"Answer: ":["Respuesta: ","Resposta: "],"You earned ":["Has ganado ","Ganhaste "],"Correct answers: ":["Respuestas correctas: ","Respostas certas: "],"Learn these first. Tap to hear.":["Aprende esto primero. Toca para oír.","Aprende isto primeiro. Toca para ouvir."],"Start quiz":["Empezar","Começar"],"Say hi":["Saluda","Diz olá"],"Congratulations!":["¡Felicidades!","Parabéns!"],"Your answer":["Tu respuesta","A tua resposta"],"Got it":["Entendido","Percebi"],"Drag the missing word":["Arrastra la palabra que falta","Arrasta a palavra em falta"],"Type this in Cyrillic":["Escribe esto en cirílico","Escreve isto em cirílico"],"Build the translation":["Forma la traducción","Constrói a tradução"],"Use the keyboard":["Usar el teclado","Usar o teclado"],"Use word tiles":["Usar fichas","Usar peças"],"Tap any word to hear it and see its meaning.":["Toca una palabra para oírla y ver su significado.","Toca numa palavra para a ouvir e ver o significado."],"Enter it once more":["Introdúcelo otra vez","Introduz outra vez"],"Wrong password":["Contraseña incorrecta","Palavra-passe errada"],"Admin: all levels open":["Admin: todos los niveles abiertos","Admin: todos os níveis abertos"],"Admin mode off":["Modo admin desactivado","Modo admin desligado"],"Hi! Call me Ionescu.":["¡Hola! Llámame Ionescu.","Olá! Chama-me Ionescu."],"You can do this!":["¡Tú puedes!","Tu consegues!"],"Come on, give it a try!":["¡Vamos, inténtalo!","Vá, experimenta!"],"This is my friend, Miheal. Say hi to Miheal!":["Este es mi amigo Miheal. ¡Salúdalo!","Este é o meu amigo Miheal. Diz-lhe olá!"],"Well done!":["¡Bien hecho!","Muito bem!"],"Very good!":["¡Muy bien!","Ótimo!"],"Super!":["¡Genial!","Fantástico!"],"Exactly!":["¡Exacto!","Exato!"],"Wonderful!":["¡Maravilloso!","Maravilhoso!"],"You are clever!":["¡Qué listo eres!","És esperto!"],"Keep it up!":["¡Sigue así!","Continua assim!"],"I am proud of you!":["¡Estoy orgulloso de ti!","Estou orgulhoso de ti!"],"Perfect!":["¡Perfecto!","Perfeito!"],"You learn fast!":["¡Aprendes rápido!","Aprendes depressa!"],"Keep trying!":["¡Sigue intentándolo!","Continua a tentar!"],"No worries!":["¡No pasa nada!","Não faz mal!"],"Almost!":["¡Casi!","Quase!"],"A mistake is a good teacher.":["El error es un buen maestro.","O erro é um bom mestre."],"Do not give up!":["¡No te rindas!","Não desistas!"],"Let us look together.":["Vamos a verlo juntos.","Vamos ver juntos."],"You will get it next time!":["¡La próxima lo logras!","À próxima consegues!"],"Chin up!":["¡Ánimo!","Força!"],"Your path":["Tu camino","O teu percurso"],"Learn to read Modern Romanian Cyrillic, step by step.":["Aprende a leer el rumano cirílico moderno, paso a paso.","Aprende a ler romeno cirílico moderno, passo a passo."],"Lesson complete!":["¡Lección completada!","Lição concluída!"],"Daily goal":["Meta diaria","Meta diária"],"Speaking practice":["Práctica oral","Prática oral"],"Fresh questions":["Preguntas nuevas","Perguntas novas"],"About this course":["Sobre el curso","Sobre o curso"],"I can't speak or use a microphone":["No puedo hablar ni usar el micrófono","Não posso falar nem usar o microfone"],"I can't hear audio":["No puedo oír el audio","Não consigo ouvir o áudio"],"Earn XP by completing exercises.":["Gana XP haciendo ejercicios.","Ganha XP fazendo exercícios."],"You can use a microphone to practise saying letters.":["Puedes usar el micrófono para practicar las letras.","Podes usar o microfone para praticar as letras."],"Questions and answers are shuffled for each lesson.":["Las preguntas se mezclan en cada lección.","As perguntas são baralhadas em cada lição."],"This course teaches the Modern Romanian Cyrillic alphabet used in Transnistria. The language is Romanian, not Russian.":["Este curso enseña el alfabeto cirílico rumano moderno usado en Transnistria. El idioma es rumano, no ruso.","Este curso ensina o alfabeto cirílico romeno moderno usado na Transnístria. A língua é romeno, não russo."],"Audio uses your device's Romanian voice when available.":["El audio usa la voz rumana del dispositivo si existe.","O áudio usa a voz romena do dispositivo, se existir."]};
+const PARTS=[["Which Latin letter matches ", "¿Qué letra latina corresponde a ", "Que letra latina corresponde a "], ["Which sound does ", "¿Qué sonido tiene ", "Que som tem "], [" make?", "?", "?"], ["Is ", "¿", "A letra "], [" a vowel or a consonant?", " es vocal o consonante?", " é vogal ou consoante?"], ["What does ", "¿Qué significa ", "O que significa "], [" mean?", "?", "?"], ["Fill in the blank: ", "Completa: ", "Completa: "], ["You answered ", "Respondiste ", "Respondeste "], ["Letters ", "Letras ", "Letras "], ["Words ", "Palabras ", "Palavras "], ["Alphabet review ", "Repaso del alfabeto ", "Revisão do alfabeto "], ["Accessibility settings", "Ajustes de accesibilidad", "Definições de acessibilidade"], ["Ӂ ӂ is Ж", "Ӂ ӂ es Ж con una marca. Ж suena como la j francesa; Ӂ como la j inglesa de «jam». Toca para oír.", "Ӂ ӂ é Ж com um sinal. Ж soa como o j português; Ӂ como «dj». Toca para ouvir."], ["Ionescu suggests", "Ionescu propone añadir un segundo teclado. El ruso tiene todas las letras menos Ӂ. iPhone/iPad: Ajustes > General > Teclado > Teclados > Añadir > Ruso. Android (Gboard): Idiomas > Añadir teclado > Ruso. O usa el teclado de abajo, que tiene Ӂ. Escribe мама.", "Ionescu sugere um segundo teclado. O russo tem todas as letras menos Ӂ. iPhone/iPad: Definições > Geral > Teclado > Teclados > Adicionar > Russo. Android (Gboard): Idiomas > Adicionar teclado > Russo. Ou usa o teclado abaixo, que tem Ӂ. Escreve мама."]];
+Object.assign(DICT,{"Start with the letters and sounds. Learn to read Modern Romanian Cyrillic step by step.": ["Empieza por las letras y los sonidos. Aprende a leer el rumano cirílico moderno paso a paso.", "Começa pelas letras e pelos sons. Aprende a ler romeno cirílico moderno passo a passo."], "Course note": ["Sobre el curso", "Sobre o curso"], "You can use your microphone to try saying a letter. Your browser may ask for microphone permission.": ["Puedes usar el micrófono para decir una letra. El navegador puede pedir permiso.", "Podes usar o microfone para dizer uma letra. O navegador pode pedir autorização."], "Each lesson is generated from a question bank. Letter prompts and answer choices are shuffled, and recent lesson sequences are avoided so replaying is less repetitive.": ["Cada lección sale de un banco de preguntas. Se mezclan y se evitan las recientes para repetir menos.", "Cada lição vem de um banco de perguntas. São baralhadas e evitam-se as recentes para repetir menos."], "Pronunciation: Audio uses your device's Romanian voice if one is installed. Browser speech support varies.": ["Pronunciación: el audio usa la voz rumana del dispositivo, si está instalada.", "Pronúncia: o áudio usa a voz romena do dispositivo, se estiver instalada."]});
+DICT["Your learning path"]=["Tu camino de aprendizaje","O teu percurso de aprendizagem"];
+Object.assign(DICT,{"Wallachian Forests": ["Bosques de Valaquia", "Florestas da Valáquia"], "Maramureș Villages": ["Pueblos de Maramureș", "Aldeias de Maramureș"], "Carpathian Mountains": ["Montes Cárpatos", "Montanhas dos Cárpatos"], "Danube River": ["Río Danubio", "Rio Danúbio"], "Codri Hills": ["Colinas de Codri", "Colinas de Codri"]});
+for(const [k,v] of Object.entries({"Nature": ["Naturaleza", "Natureza"], "forest": ["bosque", "floresta"], "stream": ["arroyo", "ribeiro"], "mountain": ["montaña", "montanha"], "lake": ["lago", "lago"], "sky": ["cielo", "céu"], "stone": ["piedra", "pedra"], "Fruit and vegetables": ["Frutas y verduras", "Frutas e legumes"], "pear": ["pera", "pera"], "plum": ["ciruela", "ameixa"], "cherry": ["cereza", "cereja"], "tomato": ["tomate", "tomate"], "potato": ["patata", "batata"], "onion": ["cebolla", "cebola"], "In the kitchen": ["En la cocina", "Na cozinha"], "plate": ["plato", "prato"], "spoon": ["cuchara", "colher"], "fork": ["tenedor", "garfo"], "knife": ["cuchillo", "faca"], "glass": ["vaso", "copo"], "cup": ["taza", "chávena"], "Transport": ["Transporte", "Transportes"], "car": ["coche", "carro"], "train": ["tren", "comboio"], "bus": ["autobús", "autocarro"], "plane": ["avión", "avião"], "bicycle": ["bicicleta", "bicicleta"], "ship": ["barco", "navio"], "Days of the week": ["Días de la semana", "Dias da semana"], "Monday": ["lunes", "segunda-feira"], "Tuesday": ["martes", "terça-feira"], "Wednesday": ["miércoles", "quarta-feira"], "Thursday": ["jueves", "quinta-feira"], "Friday": ["viernes", "sexta-feira"], "Saturday": ["sábado", "sábado"], "Sunday": ["domingo", "domingo"], "Time of day": ["Momentos del día", "Momentos do dia"], "day": ["día", "dia"], "night": ["noche", "noite"], "morning": ["mañana", "manhã"], "evening": ["tarde", "fim de tarde"], "year": ["año", "ano"], "Feelings": ["Sentimientos", "Sentimentos"], "happy": ["feliz", "feliz"], "sad": ["triste", "triste"], "tired": ["cansado", "cansado"], "hungry": ["hambriento", "esfomeado"], "thirsty": ["sediento", "sedento"], "Jobs": ["Oficios", "Profissões"], "doctor": ["médico", "médico"], "cook": ["cocinero", "cozinheiro"], "driver": ["conductor", "motorista"], "farmer": ["granjero", "agricultor"], "police officer": ["policía", "polícia"], "Describing words": ["Adjetivos", "Adjetivos"], "small": ["pequeño", "pequeno"], "new": ["nuevo", "novo"], "warm": ["cálido", "quente"], "cold": ["frío", "frio"], "beautiful": ["bonito", "bonito"], "good": ["bueno", "bom"], "Useful phrases": ["Frases útiles", "Frases úteis"], "What is your name?": ["¿Cómo te llamas?", "Como te chamas?"], "Where are you?": ["¿Dónde estás?", "Onde estás?"], "I am hungry.": ["Tengo hambre.", "Tenho fome."], "I do not understand.": ["No entiendo.", "Não percebo."], "How much is it?": ["¿Cuánto cuesta?", "Quanto custa?"]}))if(!DICT[k])DICT[k]=v;
+Object.assign(DICT,{"Hi! How are you?": ["¡Hola! ¿Cómo estás?", "Olá! Como estás?"], "Fine, thank you. And you?": ["Bien, gracias. ¿Y tú?", "Bem, obrigado. E tu?"], "What is your name?": ["¿Cómo te llamas?", "Como te chamas?"], "My name is Ana.": ["Me llamo Ana.", "Chamo-me Ana."], "Nice to meet you!": ["¡Mucho gusto!", "Muito prazer!"], "Nice to meet you too.": ["Igualmente.", "Igualmente."], "Where are you from?": ["¿De dónde eres?", "De onde és?"], "I am from Tiraspol.": ["Soy de Tiráspol.", "Sou de Tiraspol."], "What would you like?": ["¿Qué deseas?", "O que desejas?"], "A tea, please.": ["Un té, por favor.", "Um chá, por favor."], "With sugar?": ["¿Con azúcar?", "Com açúcar?"], "Yes, a little.": ["Sí, un poco.", "Sim, um pouco."], "Here you are!": ["¡Aquí tienes!", "Aqui tens!"], "Thank you!": ["¡Gracias!", "Obrigado!"], "Ten lei.": ["Diez lei.", "Dez lei."], "Where is the station?": ["¿Dónde está la estación?", "Onde é a estação?"], "Go straight ahead.": ["Siga recto.", "Siga em frente."], "Is it far?": ["¿Está lejos?", "É longe?"], "No, it is near.": ["No, está cerca.", "Não, é perto."], "Goodbye!": ["¡Adiós!", "Adeus!"], "Are you hungry?": ["¿Tienes hambre?", "Tens fome?"], "Yes, I am hungry.": ["Sí, tengo hambre.", "Sim, tenho fome."], "Do you want bread and cheese?": ["¿Quieres pan y queso?", "Queres pão e queijo?"], "Yes, please.": ["Sí, por favor.", "Sim, por favor."], "Good night!": ["¡Buenas noches!", "Boa noite!"], "Sleep well!": ["¡Que duermas bien!", "Dorme bem!"], "Chat: Hello": ["Charla: saludos", "Conversa: saudações"], "Chat: At the café": ["Charla: en la cafetería", "Conversa: no café"], "Chat: Finding the way": ["Charla: el camino", "Conversa: o caminho"], "Chat: At home": ["Charla: en casa", "Conversa: em casa"], "Choose your reply": ["Elige tu respuesta", "Escolhe a tua resposta"]});
+Object.assign(DICT,{"Back to quiz":["Volver al juego","Voltar ao teste"],"Word meanings":["Significados","Significados"]});
+const MX={'Super!':'¡Qué padre!','You are clever!':'¡Qué abusado eres!','Chin up!':'¡Échale ganas!','Well done!':'¡Órale, bien hecho!','fence':'cerca','Excuse me.':'Con permiso.','shoes':'zapatos','Speaking practice is turned off.':'La práctica de habla está apagada.','Admin mode off':'Modo admin apagado'};
+const other=()=>['es','mx','pt'].includes(lang);
+function tr(t){
+ if(!other()||typeof t!=='string')return t;
+ if(lang==='mx'&&MX[t])return MX[t];
+ const i=lang==='pt'?1:0;if(DICT[t])return DICT[t][i];
+ if(t.startsWith('Ӂ ӂ is')||t.startsWith('Ionescu suggests'))return PARTS.find(p=>t.startsWith(p[0]))[i+1];
+ return PARTS.slice(0,-2).reduce((out,p)=>p[0]==='Is '?out.replace(/^Is /,p[i+1]):out.split(p[0]).join(p[i+1]),t);
+}
+const isRo=()=>lang==='ro'||lang==='cy';
+const VOICE={en:'en-US',es:'es-ES',mx:'es-MX',pt:'pt-PT',ro:'ro-RO',cy:'ro-RO'};
+const T=(en,ro)=>lang==='ro'?ro:lang==='cy'?cyr(ro):tr(en);
+const rl=x=>lang==='ro'?x.r.replace('(hard)','(dur)').replace('(before e, i)','(înainte de e, i)').replace('(short, gliding)','(scurt)').replace('(soft ending)','(final moale)'):x.r;
+function makeQuestion(letter,kind,all){
+ let wrong=shuffle(all.filter(x=>x!==letter)).slice(0,2),q,get,hide=false,safe=false;
+ if(kind===1)kind=0;
+ if(letter.kind==='blank'){
+  let o=shuffle(letter.opts);
+  q=T('Fill in the blank: ','Completează: ')+letter.l+(isRo()?'':' ('+tr(letter.en)+')');
+  return {...letter,letter,q,opts:o,ans:o.indexOf(letter.a),hide:true,safe:true};
+ }
+ if(lang==='cy'&&(letter.kind==='word'||kind!==3)){
+  q=cyr(letter.kind==='word'?'Cum se scrie „':'Ce literă chirilică corespunde cu „')+letter.r+cyr(letter.kind==='word'?'” cu litere chirilice?':'”?');get=x=>x.l;hide=safe=true;
+ }else if(letter.kind==='word'){
+  let back=false;
+  if(lang==='ro'){q=back?'Cum se scrie „'+letter.r+'” cu litere chirilice?':'Cum se scrie '+letter.l+' cu litere latine?';get=back?x=>x.l:x=>x.r}
+  else{q=T('What does '+letter.l+' mean?','');get=x=>tr(x.en)}
+ }else if(kind===1){q=T('Which Cyrillic letter makes the '+letter.sound+' sound?','Care literă chirilică corespunde cu '+rl(letter)+'?');get=x=>x.l;hide=safe=true}
+ else if(kind===3&&(letter.kind==='vowel'||letter.kind==='consonant')){
+  q=T('Is '+letter.l+' a vowel or a consonant?',letter.l+' este vocală sau consoană?');
+  let o=shuffle(['vowel','consonant']),label=k=>k==='vowel'?T('vowel','vocală'):T('consonant','consoană');
+  return {...letter,letter,q,opts:o.map(label),ans:o.indexOf(letter.kind),hide,safe:true};
+ }else if(kind===2||lang==='ro'){q=T('Which Latin letter matches '+letter.l+'?','Ce literă latină corespunde cu '+letter.l+'?');get=rl}
+ else{q=T('Which sound does '+letter.l+' make?','');get=x=>tr(x.sound)}
+ let pick3=shuffle([letter,...wrong]);
+ return {...letter,letter,q,opts:pick3.map(get),ans:pick3.indexOf(letter),hide,safe};
+}
+function sequenceKey(items){return items.map(x=>x.l+":"+x.q).join("|")}
+const clues={
+cat:['It says meow','Face miau'],dog:['It barks','Latră'],lynx:['A wild cat with ear tufts, like Ionescu','Pisică sălbatică cu smocuri la urechi, ca Ionescu'],bear:['It is big and loves honey','Este mare și îi place mierea'],wolf:['It howls in a pack','Urlă în haită'],horse:['You can ride it','Îl poți călări'],
+apple:['A fruit that grows on a tree','Un fruct care crește în pom'],cheese:['It is made from milk and often salted','Se face din lapte și adesea e sărată'],honey:['Bees make it','O fac albinele'],egg:['A hen lays it','Îl face găina'],fish:['It swims','Înoată'],milk:['A white drink','O băutură albă'],
+'Hi!':['You see a friend','Vezi un prieten'],'Good day!':['You politely greet someone in the daytime','Saluți politicos în timpul zilei'],'Thank you!':['Someone gives you a gift','Cineva îți dă un cadou'],'Goodbye!':['You are leaving','Pleci'],'How are you?':['You ask how a friend is doing','Întrebi ce face un prieten'],'I love you!':['You tell family you love them','Le spui celor dragi că îi iubești']};
+sentences.forEach(x=>{const r=x.r.replace('.','').split(' ');x.l.replace('.','').split(' ').forEach((c,i)=>words.push(...mk(c+';'+r[i]+';')))});
+function themed(n,item,pool){
+ return null; // its choices are Cyrillic, so it is switched off
+ const make=(q,right,wrong,full,r,en)=>{const opts=shuffle([right,...shuffle([...new Set(wrong)].filter(x=>x!==right)).slice(0,2)]);
+  return {...item,letter:{...item,kind:'blank',full,r,en,say:r},q,opts,ans:opts.indexOf(right),hide:true,safe:true}};
+ if(item.kind==='blank')return null;
+ if(item.kind!=='word')return null;
+ const c=clues[item.en];
+ if(c&&Math.random()<.5)return make(T(c[0],c[1])+'. '+T('Which one is it?','Ce este?'),item.l,pool.map(x=>x.l),item.l,item.r,item.en);
+ const parts=item.l.split(' ');
+ if(parts.length>1){
+  const i=Math.floor(Math.random()*parts.length),clean=w=>w.replace(/[.!?]/g,''),right=clean(parts[i]);
+  return make(T('Which word is missing? ','Ce cuvânt lipsește? ')+parts.map((w,j)=>j===i?w.replace(right,'___'):w).join(' ')+(lang==='en'?' ('+item.en+')':''),right,pool.flatMap(x=>x.l.split(' ').map(clean)),item.l,item.r,item.en);
+ }
+ const word=clean=>clean.replace(/[!?.]/g,''),w=word(item.l),j=Math.floor(Math.random()*w.length);
+ return make(T('Which letter is missing? ','Ce literă lipsește? ')+w.slice(0,j)+'_'+w.slice(j+1)+' ('+(lang==='ro'?item.r:item.en)+')',w[j].toLowerCase(),pool.flatMap(x=>[...word(x.l).toLowerCase()]).filter(x=>x!==' '),item.l,item.r,item.en);
+}
+function buildLesson(n){
+ let pool=unitData[n][1]?[...unitData[n][1]].map(byLetter):unitData[n][2];
+ let order=shuffle(pool),out=[],seen=new Set();
+ for(let i=0;i<5;i++){
+  let letter=order[i%order.length],q;
+  for(let t=0;t<12;t++){q=(Math.random()<.55&&themed(n,letter,n<0?(letter.kind==='word'?words:letterBank):pool))||makeQuestion(letter,Math.floor(Math.random()*4),pool.filter(x=>(x.kind==='word')===(letter.kind==='word')).length>2?pool.filter(x=>(x.kind==='word')===(letter.kind==='word')):letter.kind==='word'?words:letterBank);if(!seen.has(q.q))break}
+  seen.add(q.q);out.push(q);
+ }
+ return shuffle(out);
+}
+// Gather every question the unit can ask, then use the ones seen longest ago (never seen first).
+// Weak spots: a miss adds 2, a correct answer removes 1, so mistakes return until you've got them twice.
+let weak={};
+function loadWeak(){try{weak=JSON.parse(localStorage.getItem(KEY+'-weak'))||weak}catch(e){}return weak}
+let due={};
+function loadDue(){try{due=JSON.parse(localStorage.getItem(KEY+'-due'))||due}catch(e){}return due}
+function schedule(k,good){loadDue();const box=good?Math.min(5,(due[k]?.box||0)+1):0;due[k]={box,at:Date.now()+[0,1,2,4,8,16][box]*864e5};try{localStorage.setItem(KEY+'-due',JSON.stringify(due))}catch(e){}}
+function startReview(){
+ loadDue();loadWeak();const items=new Map();
+ unitData.forEach((u,i)=>{if(!admin&&i>=completed)return;const list=u[1]?[...u[1]].map(byLetter):Array.isArray(u[2])&&u[2]!==blanks?u[2]:[];list.forEach(x=>items.set(x.l,x))});
+ if(items.size<4){$('reviewmsg').textContent=T('Finish level 1 first.','Termină mai întâi nivelul 1.');return}
+ const urgency=x=>(weak[x.l]||0)*1e13+(Date.now()-(due[x.l]?.at||0));
+ unitData[-1]=['Smart review','',shuffle([...items.values()]).sort((a,b)=>urgency(b)-urgency(a)).slice(0,12),'Recapitulare'];
+ delete memory[-1];try{const all=JSON.parse(localStorage.getItem(KEY+'-seen'))||{};delete all[-1];localStorage.setItem(KEY+'-seen',JSON.stringify(all))}catch(e){}
+ startLesson(-1);
+}
+function record(k,good){schedule(k,good);loadWeak();weak[k]=Math.max(0,Math.min(4,(weak[k]||0)+(good?-1:2)));if(!weak[k])delete weak[k];try{localStorage.setItem(KEY+'-weak',JSON.stringify(weak))}catch(e){}}
+function generateLesson(n){
+ loadWeak();
+ let all={};try{all=JSON.parse(localStorage.getItem(KEY+'-seen'))||{}}catch(e){}
+ const h=memory[n]||all[n]||{round:0,seen:{}};h.round++;
+ const bank=new Map();
+ for(let t=0;t<80;t++)buildLesson(n).forEach(x=>bank.set(x.q,x));
+ let left=shuffle([...bank.values()]);
+ const out=[],used={};
+ const rank=x=>(used[x.letter.l]||0)*1e6+(h.seen[x.q]||0);
+ // Up to two places go to weak spots (worst first), in a different wording where possible.
+ left.filter(x=>weak[x.letter.l]).sort((a,b)=>weak[b.letter.l]-weak[a.letter.l]||rank(a)-rank(b)).forEach(x=>{
+  if(out.length<2&&!used[x.letter.l]){out.push(x);used[x.letter.l]=1;h.seen[x.q]=h.round;left.splice(left.indexOf(x),1)}});
+ while(out.length<5&&left.length){
+  left.sort((a,b)=>rank(a)-rank(b));
+  const x=left.shift();out.push(x);used[x.letter.l]=(used[x.letter.l]||0)+1;h.seen[x.q]=h.round;
+ }
+ for(let i=0;out.length<5;i++)out.push({...out[i]});
+ memory[n]=all[n]=h;
+ try{localStorage.setItem(KEY+'-seen',JSON.stringify(all))}catch(e){}
+ return shuffle(out);
+}
+const memory={};
+const $=id=>document.getElementById(id);
+const ABC='абвгдежӂзийклмнопрстуфхцчшыьэюя';
+function keyboard(box){
+ const inp=document.createElement('input');inp.className='typed';inp.lang='ro-Cyrl';inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;inp.setAttribute('aria-label',T('Your answer','Răspunsul tău'));
+ const keys=document.createElement('div');keys.className='keys';
+ [...ABC,'␣','⌫'].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>{if(!noHear&&ABC.includes(c))speakChoice(c);inp.value=c==='⌫'?inp.value.slice(0,-1):inp.value+(c==='␣'?' ':c)};keys.appendChild(b)});
+ box.innerHTML='';box.append(inp,keys);return inp;
+}
+function kbTip(){
+ try{if(localStorage.getItem(KEY+'-kbtip'))return}catch(e){}
+ $('kbtext').textContent=T('Ionescu suggests: add a second keyboard. Phones may not offer a Modern Romanian Cyrillic layout, but the Russian one has every letter except Ӂ. iPhone or iPad: Settings > General > Keyboard > Keyboards > Add New Keyboard > Russian. Android (Gboard): Gboard settings > Languages > Add keyboard > Russian. Or use the keyboard below, which has Ӂ. Try typing мама.','Ionescu îți propune să adaugi a doua tastatură. Poate că telefonul nu are o tastatură chirilică românească, dar cea rusă are toate literele în afară de Ӂ. iPhone sau iPad: Configurări > General > Tastatură > Tastaturi > Adăugați o tastatură > Rusă. Android (Gboard): Setări Gboard > Limbi > Adaugă tastatură > Rusă. Sau folosește tastatura de mai jos, care are Ӂ. Încearcă să scrii мама.');
+ keyboard($('kbdemo'));$('kbpop').style.display='grid';const c=$('kbclose');c.textContent=T('Got it','Am înțeles');
+ c.onclick=()=>{$('kbpop').style.display='none';try{localStorage.setItem(KEY+'-kbtip','1')}catch(e){}};
+}
+const lines=['Еу бяу апэ.;Eu beau apă.;I drink water.','Ам о писикэ.;Am o pisică.;I have a cat.','Ачастэ касэ есте маре.;Această casă este mare.;This house is big.','Урсул есте маре.;Ursul este mare.;The bear is big.','Еу читеск о карте.;Eu citesc o carte.;I read a book.','Писика бя лапте.;Pisica bea lapte.;The cat drinks milk.','Мама есте ын касэ.;Mama este în casă.;Mum is in the house.','Ту ешть фрателе меу.;Tu ești fratele meu.;You are my brother.','Че май фачь?;Ce mai faci?;How are you?','Еу сунт Ионеску.;Eu sunt Ionescu.;I am Ionescu.'].map(x=>{const [cy,ro,en]=x.split(';');return {cy,ro,en}});
+lines.forEach(x=>{const r=x.ro.replace(/[.?!]/g,'').split(' ');x.cy.replace(/[.?!]/g,'').split(' ').forEach((c,i)=>words.push(...mk(c+';'+r[i]+';')))});
+const clean=t=>t.toLowerCase().replace(/[.?!,]/g,'').trim().split(/\s+/);
+const gloss='еу:eu:I|бяу:beau:drink|апэ:apă:water|ам:am:have|о:o:a|писикэ:pisică:cat|ачастэ:această:this|касэ:casă:house|есте:este:is|маре:mare:big|урсул:ursul:the bear|читеск:citesc:read|карте:carte:book|писика:pisica:the cat|бя:bea:drinks|лапте:lapte:milk|мама:mama:mum|ын:în:in|ту:tu:you|ешть:ești:are|фрателе:fratele:the brother|меу:meu:my|че:ce:what|май:mai:more, still|фачь:faci:you do|сунт:sunt:am|ионеску:Ionescu:Ionescu'.split('|').map(x=>x.split(':'));
+// English words that have no one-word match in the Cyrillic sentence
+const extra={the:'-ул, -а (word ending)',bear:'урс',brother:'фрате',how:'Че май фачь? = How are you?'};
+function wordInfo(word){
+ const w=word.toLowerCase().replace(/[.?!,]/g,''),isCyr=/[а-яӂ]/.test(w);
+ const g=gloss.find(x=>x[0]===w)||gloss.find(x=>x[isRo()?1:2].toLowerCase()===w);
+ const meaning=isCyr?(g?g[isRo()?1:2]:''):(lang==='en'&&extra[w])||(g?g[0]:'');
+ $('bword').textContent=meaning?word+' = '+meaning:word;
+ if(noHear||!('speechSynthesis'in window))return;
+ const ro=isCyr,u=new SpeechSynthesisUtterance(isCyr&&g?g[1]:word);u.lang=ro?'ro-RO':VOICE[lang];u.rate=.8;
+ const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function startChat(n){
+ const {who,turns}=unitData[n][2],log=$('bsrc'),bank=$('bbank'),go=$('bgo');let t=0;
+ $('bq').textContent=T('Choose your reply','Alege răspunsul');
+ ['bans','btype','bfb','bword'].forEach(i=>{$(i).innerHTML='';$(i).style.display='none'});
+ $('bfb').className='feedback';log.innerHTML='';bank.style.display='flex';
+ ionescu('bcheer','Хай, ынчаркэ!','Come on, give it a try!');
+ const meaning=k=>isRo()?CHAT[k][1]:tr(CHAT[k][2]);
+ const say=k=>{if(noHear||!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(CHAT[k][1]);u.lang='ro-RO';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)};
+ const bubble=(k,mine)=>{const b=document.createElement('button');b.type='button';b.className='msg'+(mine?' mine':'');
+  if(!mine){b.innerHTML='<svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><use href="#'+(who==='miheal'?'miheal':'lynx')+'" width="100" height="'+(who==='miheal'?170:100)+'"/></svg>'}
+  const x=document.createElement('span');x.textContent=CHAT[k][0];const m=document.createElement('small');m.textContent=meaning(k);x.appendChild(m);b.appendChild(x);b.onclick=()=>say(k);log.appendChild(b);return b};
+ function turn(){
+  const [q,right,...wrong]=turns[t];$('step').textContent=(t+1)+'/'+turns.length;$('lessonBar').style.width=t/turns.length*100+'%';
+  bubble(q);say(q);bank.innerHTML='';go.style.display='none';let tried=false;
+  shuffle([right,...wrong]).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='tile reply';b.textContent=CHAT[k][0];const m=document.createElement('small');m.textContent=meaning(k);b.appendChild(m);
+   b.onclick=()=>{say(k);
+    if(k!==right){tried=true;b.disabled=true;b.style.opacity=.4;record(CHAT[right][0],false);const f=$('bfb');f.style.display='';f.textContent=meaning(right)+' = '+CHAT[right][0];talk('bcheer',false,f,CHAT[k][0]);return}
+    if(!tried){correctCount++;record(CHAT[right][0],true);newDay();xp+=5;daily+=5;save();showStats()}
+    bubble(right,true);bank.innerHTML='';const f=$('bfb');f.textContent=CHAT[right][0];talk('bcheer',true,f,'');
+    go.style.display='';go.textContent=T('CONTINUE','CONTINUĂ')};
+   bank.appendChild(b)});
+ }
+ go.onclick=()=>{if(++t<turns.length)turn();else{$('build').style.display='none';$('done').style.display='block';$('lessonBar').style.width='100%';$('earned').textContent=T('You earned ','Ai câștigat ')+correctCount*5+' XP. '+correctCount+'/'+turns.length}};
+ turn();
+}
+function startBuild(n){
+ lessonIndex=n;index=0;correctCount=0;$('home').style.display='none';$('lesson').classList.add('active');
+ ['done','exercise','meet','learn'].forEach(i=>$(i).style.display='none');$('build').style.display='block';
+ document.querySelector('.pal').style.display='none';
+ ['bans','btype','bfb','bword'].forEach(i=>$(i).style.display='');$('bgo').style.display='';
+ if(unitData[n][2].mode==='chat'){startChat(n);return}
+ loadWeak();let seen={};try{seen=JSON.parse(localStorage.getItem(KEY+'-lines'))||{}}catch(e){}
+ // Missed sentences first, then the ones practised least.
+ const set=shuffle(lines).sort((a,b)=>(weak[b.cy]||0)-(weak[a.cy]||0)||(seen[a.cy]||0)-(seen[b.cy]||0)).slice(0,5);
+ set.forEach(x=>seen[x.cy]=(seen[x.cy]||0)+1);try{localStorage.setItem(KEY+'-lines',JSON.stringify(seen))}catch(e){}
+ buildRound(shuffle(set),unitData[n][2].mode);
+}
+function buildRound(set,mode){
+ const item=set[index],native=isRo()?item.ro:tr(item.en),toCy=mode!=='native';
+ $('step').textContent=(index+1)+'/5';$('lessonBar').style.width=index*20+'%';
+ const ans=$('bans'),bank=$('bbank'),type=$('btype'),fb=$('bfb'),go=$('bgo');
+ ans.innerHTML=bank.innerHTML=type.innerHTML='';fb.className='feedback';
+ const target=clean(toCy?item.cy:native);let want=target,shown=toCy?native:item.cy,inp=null,done=false;
+ $('bq').textContent=mode==='gap'?T('Drag the missing word','Trage cuvântul lipsă'):mode==='type'?T('Type this in Cyrillic','Scrie cu litere chirilice'):T('Build the translation','Construiește traducerea');
+ if(mode==='gap'){const j=Math.floor(Math.random()*target.length);want=[target[j]];shown=target.map((w,i)=>i===j?'___':w).join(' ')+' = '+native}
+ $('bword').textContent=T('Tap any word to hear it and see its meaning.','Atinge un cuvânt ca să-l auzi și să vezi ce înseamnă.');
+ ionescu('bcheer','Хай, ынчаркэ!','Come on, give it a try!');$('bsrc').textContent='';shown.split(' ').forEach(w=>{if(w==='___'||w==='='){$('bsrc').append(w+' ');return}const b=document.createElement('button');b.type='button';b.className='word';b.textContent=w;b.onclick=()=>wordInfo(w);$('bsrc').append(b,' ')});
+ ans.style.display=bank.style.display=mode==='type'?'none':'flex';
+ if(mode==='type')inp=keyboard(type);
+ {
+  const other=lines.filter(x=>x!==item).flatMap(x=>clean(toCy?x.cy:isRo()?x.ro:tr(x.en)));
+  shuffle([...want,...shuffle([...new Set(other)].filter(w=>!target.includes(w))).slice(0,3)]).forEach(w=>bank.appendChild(tile(w,mode)));
+ }
+ let tiles=false;
+ if(inp){
+  const sw=document.createElement('button');sw.type='button';sw.className='secondary';sw.id='bswitch';
+  const show=()=>{ans.style.display=bank.style.display=tiles?'flex':'none';inp.style.display=inp.nextSibling.style.display=tiles?'none':'';sw.textContent=tiles?T('Use the keyboard','Folosește tastatura'):T('Use word tiles','Folosește cuvinte de tras')};
+  sw.onclick=()=>{if(done)return;tiles=!tiles;show()};type.prepend(sw);show();
+ }
+ go.textContent=T('CHECK','VERIFICĂ');
+ go.onclick=()=>{
+  if(done){if(index<4){index++;buildRound(set,mode)}else{$('build').style.display='none';$('done').style.display='block';$('earned').textContent=T('You earned ','Ai câștigat ')+correctCount*5+' XP. '+correctCount+'/5';$('lessonBar').style.width='100%'}return}
+  const got=inp&&!tiles?clean(inp.value):[...ans.children].map(b=>b.textContent);
+  if(!got.join(''))return;
+  done=true;const good=got.join(' ')===want.join(' ');record(item.cy,good);
+  if(good){correctCount++;newDay();xp+=5;daily+=5;save();showStats()}
+  fb.className='feedback show '+(good?'good':'bad');fb.textContent=(good?T('Correct! ','Corect! '):T('Answer: ','Răspuns: '))+(toCy?item.cy:native);
+  talk('bcheer',good,fb,got.join(' '));go.textContent=T('CONTINUE','CONTINUĂ');
+ };
+}
+function move(b,dest,before,mode){
+ if(mode==='gap'&&dest.id==='bans'&&dest.firstChild&&dest.firstChild!==b)$('bbank').appendChild(dest.firstChild);
+ dest.insertBefore(b,before&&before!==b?before:null);
+}
+function tile(word,mode){
+ const b=document.createElement('button');b.type='button';b.className='tile';b.textContent=word;
+ let x=0,y=0,dragged=false,down=false;
+ b.onpointerdown=e=>{down=true;dragged=false;x=e.clientX;y=e.clientY;b.setPointerCapture(e.pointerId)};
+ b.onpointermove=e=>{if(!down)return;const dx=e.clientX-x,dy=e.clientY-y;if(Math.hypot(dx,dy)>8)dragged=true;if(dragged){b.style.transition='none';b.style.transform=`translate(${dx}px,${dy}px)`}};
+ b.onpointercancel=()=>{down=false;b.style.transform=b.style.transition=''};
+ b.onpointerup=e=>{if(!down)return;down=false;b.style.transform=b.style.transition='';if(!dragged)return;
+  b.style.pointerEvents='none';const hit=document.elementFromPoint(e.clientX,e.clientY);b.style.pointerEvents='';
+  const dest=hit&&hit.closest('#bans,#bbank');if(dest)move(b,dest,hit.closest('.tile'),mode)};
+ b.onclick=()=>{if(dragged){dragged=false;return}wordInfo(word);move(b,$(b.parentNode.id==='bbank'?'bans':'bbank'),null,mode)};
+ return b;
+}
+let lessonIndex=0,index=0,selected=-1,correctCount=0,answered=false,noSpeak=false,noHear=false,recognition=null;
+function startLesson(n){document.getElementById('build').style.display='none';
+if(unitData[n][2]&&unitData[n][2].mode){startBuild(n);return}
+if(n===2)kbTip();document.getElementById('learn').style.display='none';document.getElementById('meet').style.display='none';document.getElementById('cheer').parentNode.querySelector('.pal').style.display=n===10?'block':'none';lessonIndex=n;lessons[n]={title:'Generated lesson',items:generateLesson(n)};index=0;correctCount=0;document.getElementById('home').style.display='none';document.getElementById('lesson').classList.add('active');document.getElementById('done').style.display='none';document.getElementById('exercise').style.display='block';render();if(n===10)meet();else teach(n)}
+function audioSafe(e){return answered||e.safe}
+function render(){document.getElementById('peek').textContent='📖 '+T('Word meanings','Ce înseamnă');document.querySelectorAll('.buddy svg').forEach(v=>v.classList.remove('jump','tilt'));let e=lessons[lessonIndex].items[index];ionescu('cheer',...pick([['Поць сэ фачь аста!','You can do this!'],['Хай, ынчаркэ!','Come on, give it a try!']]));selected=-1;answered=false;document.getElementById('prompt').textContent=e.q;let hidesAnswer=e.hide;document.getElementById('letter').textContent=hidesAnswer?'':e.l;document.getElementById('roman').textContent='';document.getElementById('step').textContent=(index+1)+'/5';document.getElementById('lessonBar').style.width=(index/5*100)+'%';document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';document.getElementById('check').textContent=index===4?T('FINISH','TERMINĂ'):T('CHECK','VERIFICĂ');document.getElementById('check').disabled=true;document.getElementById('choices').innerHTML='';e.opts.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=a;b.onclick=()=>{if(!noHear)speakChoice(a);select(i)};document.getElementById('choices').appendChild(b)});document.getElementById('soundRow').style.display=noHear?'none':'flex';document.getElementById('hint').textContent=!noHear?T('Tap an answer to hear it and choose it.','Atinge un răspuns ca să-l auzi și să-l alegi.'):T('Choose the correct answer.','Alege răspunsul corect.');document.getElementById('micArea').innerHTML=!audioSafe(e)?'':noSpeak?'<div class="micbox">'+T('Speaking practice is turned off.','Exercițiile de vorbire sunt oprite.')+'</div>':'<div class="micbox"><b>🎙️ '+T('Try saying it','Încearcă să pronunți')+'</b><br><button class="sound" onclick="trySpeak()">'+T('Start speaking','Vorbește')+'</button><div class="micresult" id="micresult">'+T('Optional pronunciation practice.','Exercițiu opțional de pronunție.')+'</div></div>'; }
+function speakCurrent(slow=false){let e=lessons[lessonIndex].items[index];if(!('speechSynthesis'in window)){alert('Text-to-speech is not available in this browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(e.letter.say??e.sound);u.lang='ro-RO';u.rate=slow?.65:.88;let voices=speechSynthesis.getVoices();let v=voices.find(x=>x.lang&&x.lang.toLowerCase().startsWith('ro'));if(v)u.voice=v;speechSynthesis.speak(u)}
+function speakChoice(text){
+ if(text.length===1)text=(byLetter(text.toUpperCase())||{l:text}).l;
+ if(!('speechSynthesis'in window))return;
+ let all=letterBank.concat(words,animals,food,greetings,sentences,tokens),item=all.find(x=>x.l===text)||all.find(x=>x.sound===text)||all.find(x=>x.r===text||rl(x)===text);
+ let spoken=text,voice=VOICE[lang];
+ if(item&&text!==item.en){voice='ro-RO';spoken=item.say??item.sound;if(item.kind==='consonant')spoken+='ă';if(!spoken)spoken='semnul moale'}
+ speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance(spoken);u.lang=voice;u.rate=.8;
+ let v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(voice.slice(0,2)));
+ if(v)u.voice=v;
+ speechSynthesis.speak(u);
+}
+function trySpeak(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById('micresult').textContent='Speech recognition is not supported in this browser. Use the listen buttons and choose an answer instead.';return}try{recognition=new SR();recognition.lang='ro-RO';recognition.interimResults=false;recognition.maxAlternatives=1;document.getElementById('micresult').textContent='Listening…';recognition.onresult=e=>{let said=e.results[0][0].transcript;document.getElementById('micresult').textContent='I heard: “'+said+'”. Compare it with the sound, then choose your answer.'};recognition.onerror=e=>{
+ let box=document.getElementById('micresult');
+ if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+  box.innerHTML='Microphone permission is blocked by your browser. To enable it, open the site permissions (🔒 icon beside the address bar), set Microphone to Allow, then reload this course. If you do not want to use a microphone, turn on “I can\'t speak or use a microphone” in Accessibility settings.';
+ }else if(e.error==='no-speech'){
+  box.textContent='I did not hear anything. Try again, speak a little closer to the microphone, or continue without speaking.';
+ }else if(e.error==='audio-capture'){
+  box.textContent='No working microphone was detected. Check that one is connected and not being used by another app, or continue without speaking.';
+ }else{
+  box.textContent='Microphone could not start ('+e.error+'). Check browser microphone permissions, or continue without speaking.';
+ }
+};recognition.start()}catch(e){document.getElementById('micresult').textContent='Could not start the microphone. Continue with the listening exercise.'}}
+function select(i){if(answered)return;selected=i;[...document.querySelectorAll('#choices .choice')].forEach((b,j)=>b.classList.toggle('selected',j===i));document.getElementById('check').disabled=false}
+function checkAnswer(){if(!answered){answered=true;let e=lessons[lessonIndex].items[index],good=selected===e.ans,buttons=[...document.querySelectorAll('#choices .choice')];buttons[e.ans].classList.add('correct');if(!noHear)document.getElementById('soundRow').style.display='flex';if(!good)buttons[selected].classList.add('wrong');let f=document.getElementById('feedback');f.className='feedback show '+(good?'good':'bad');f.textContent=(good?T('Correct! ','Corect! '):T('Not quite. ','Nu chiar. '))+(isRo()?e.l+' = '+e.letter.r:e.letter.kind==='word'?e.l+' = '+tr(e.letter.en):other()?e.l+' = '+tr(e.sound):e.l+' represents '+e.sound+' '+e.ipa+'. '+e.example+'.');record(e.letter.l,good);if(e.letter.kind==='blank')f.textContent=(good?T('Correct! ','Corect! '):T('Not quite. ','Nu chiar. '))+e.letter.full+' = '+(isRo()?e.letter.r:tr(e.letter.en));document.querySelectorAll('.buddy svg').forEach(v=>{v.classList.remove('jump','tilt');void v.getBoundingClientRect();v.classList.add(good?'jump':'tilt')});talk('cheer',good,f,good?'':buttons[selected].textContent);if(good){correctCount++;newDay();xp+=5;daily+=5;save();showStats()}document.getElementById('check').textContent=index===4?T('FINISH','TERMINĂ'):T('CONTINUE','CONTINUĂ')}else{if(index<4){index++;render()}else{document.getElementById('exercise').style.display='none';document.getElementById('done').style.display='block';document.getElementById('earned').textContent=T('You earned ','Ai câștigat ')+(correctCount*5)+' XP. '+T('Correct answers: ','Răspunsuri corecte: ')+correctCount+'/5.';document.getElementById('lessonBar').style.width='100%'}}}
+function setNoSpeak(v){noSpeak=v;updateAccessText();if(document.getElementById('lesson').classList.contains('active'))render()}
+function setNoHear(v){noHear=v;updateAccessText();if(document.getElementById('lesson').classList.contains('active'))render()}
+function updateAccessText(){let modes=[];modes.push(noSpeak?'speaking off':'speaking on');modes.push(noHear?'audio off':'audio on');document.getElementById('modeText').textContent=T('Accessibility settings: '+modes.join(', ')+'.','Setări: vorbire '+(noSpeak?'oprită':'pornită')+', sunet '+(noHear?'oprit':'pornit')+'.')}
+function finishLesson(){if(!admin)completed=Math.max(completed,lessonIndex+1);let today=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();if(lastDay!==today){streak=lastDay===y?streak+1:1;lastDay=today}save();renderHome();leaveLesson()}
+function leaveLesson(){document.getElementById('lesson').classList.remove('active');document.getElementById('home').style.display='block'}
+const KEY='romanianesca-v1.2';
+let completed=0,xp=0,daily=0,dailyDate='',streak=0,lastDay='';
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)({completed=0,xp=0,daily=0,dailyDate='',streak=0,lastDay=''}=d)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({completed,xp,daily,dailyDate,streak,lastDay}))}catch(e){}}
+function newDay(){let t=new Date().toDateString();if(dailyDate!==t){dailyDate=t;daily=0}}
+function showStats(){newDay();let t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();document.getElementById('streak').textContent=lastDay===t||lastDay===y?streak:0;document.getElementById('xp').textContent=xp;document.getElementById('daily').textContent=Math.min(daily,20)+' / 20 XP';document.getElementById('dailyBar').style.width=Math.min(daily*5,100)+'%'}
+function teach(n){const box=document.getElementById('learn'),ex=document.getElementById('exercise'),list=document.getElementById('learnlist');
+let pool=unitData[n][1]?[...unitData[n][1]].map(byLetter):unitData[n][2];if(pool===blanks)pool=tokens.filter(x=>!/^(вокалэ|консоанэ)/.test(x.l));
+document.getElementById('learntitle').textContent=T('Learn these first. Tap to hear.','Învață-le mai întâi. Atinge ca să auzi.');
+if(unitData[n][1].startsWith('Ӂ'))document.getElementById('learntitle').textContent=T('Ӂ ӂ is Ж with a small cup-shaped mark on top. Ж sounds like the s in “measure”; Ӂ sounds like the j in “jam” (Latin g before e or i). Compare them below. Tap to hear.','Ӂ ӂ este Ж cu un semn mic deasupra. Ж se citește j; Ӂ se citește ca g în „ger” sau „gimnastică”. Compară-le mai jos. Atinge ca să auzi.');
+list.innerHTML='';pool.forEach(x=>{const b=document.createElement('button');b.className='choice';b.textContent=x.l+' = '+(isRo()?rl(x):x.kind==='word'?tr(x.en)+' ('+x.r+')':tr(x.sound));b.onclick=()=>{if(!noHear)speakChoice(x.l)};list.appendChild(b)});
+box.style.display='block';ex.style.display='none';
+const go=document.getElementById('learngo');go.textContent=T('Start quiz','Începe testul');go.onclick=()=>{box.style.display='none';ex.style.display='block'}}
+function peek(){teach(lessonIndex);document.getElementById('learngo').textContent=T('Back to quiz','Înapoi la test')}
+function meet(){const m=document.getElementById('meet'),x=document.getElementById('exercise');m.style.display='block';x.style.display='none';
+ionescu('meettalk','Ел есте приетенул меу, Михял. Салут, Михял!','This is my friend, Miheal. Say hi to Miheal!');
+const b=document.getElementById('meetgo');b.textContent=T('Say hi','Spune salut');b.onclick=()=>{m.style.display='none';teach(10)}}
+const praise=[['Браво!','Bravo!','Well done!'],['Фоарте бине!','Foarte bine!','Very good!'],['Супер!','Super!','Super!'],['Екзакт!','Exact!','Exactly!'],['Минунат!','Minunat!','Wonderful!'],['Ешть изустецэ!','Ești isteț!','You are clever!'],['Цине-о тот аша!','Ține-o tot așa!','Keep it up!'],['Сунт мындру де тине!','Sunt mândru de tine!','I am proud of you!'],['Перфект!','Perfect!','Perfect!'],['Ынвець репеде!','Înveți repede!','You learn fast!']];
+const comfort=[['Май ынчаркэ!','Mai încearcă!','Keep trying!'],['Ну-й нимик!','Nu-i nimic!','No worries!'],['Апроапе!','Aproape!','Almost!'],['Грешеала е ун професор бун.','Greșeala e un profesor bun.','A mistake is a good teacher.'],['Ну те да бэтут!','Nu te da bătut!','Do not give up!'],['Хай сэ ведем ымпреунэ.','Hai să vedem împreună.','Let us look together.'],['Урмэтоаря датэ решешть!','Următoarea dată reușești!','You will get it next time!'],['Курай!','Curaj!','Chin up!']];
+let lastLine='';
+function talk(id,good,box,chosen){
+ let line;do{line=pick(good?praise:comfort)}while(line[0]===lastLine);lastLine=line[0];latin[line[0]]=line[1];
+ ionescu(id,line[0],line[2]);
+ const p=document.createElement('p');p.style.margin='8px 0 0';
+ p.textContent=(good?'':T('You answered “'+chosen+'”. ','Ai răspuns „'+chosen+'”. '))+box.textContent;
+ $(id).appendChild(p);$(id).style.borderColor=good?'var(--green)':'#ff8a8a';box.className='feedback';
+ const v=$(id).parentNode.querySelector('svg');v.classList.remove('jump','tilt');void v.getBoundingClientRect();v.classList.add(good?'jump':'tilt');
+}
+function ionescu(id,cy,en){$(id).style.borderColor='';document.getElementById(id).innerHTML=cy+(lang==='cy'?'':'<small>'+(lang==='ro'?latin[cy]:tr(en))+'</small>')}
+const latin={'Ел есте приетенул меу, Михял. Салут, Михял!':'El este prietenul meu, Miheal. Salut, Miheal!','Салут! Спуне-мь Ионеску.':'Salut! Spune-mi Ionescu.','Поць сэ фачь аста!':'Poți să faci asta!','Хай, ынчаркэ!':'Hai, încearcă!','Браво!':'Bravo!','Фоарте бине!':'Foarte bine!','Супер!':'Super!','Май ынчаркэ!':'Mai încearcă!','Ну-й нимик!':'Nu-i nimic!'};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let admin=false,entered='';
+function admit(){const i=document.getElementById('pass');entered=(entered+i.value.replace(/\s/g,'')).slice(-8);i.value='';
+const m=document.getElementById('adminmsg');
+if(entered==='20132013'){admin=!admin;entered='';renderHome();m.textContent=admin?T('Admin: all levels open','Admin: toate nivelurile deschise'):T('Admin mode off','Mod admin dezactivat')}
+else m.textContent=entered.endsWith('2013')?T('Enter it once more','Mai introdu o dată'):T('Wrong password','Parolă greșită')}
+function scenery(X,H){
+ const zones=[['#e6f7d9','Wallachian Forests','Pădurile Valahiei'],['#fdf1d6','Maramureș Villages','Satele din Maramureș'],['#e8ecf4','Carpathian Mountains','Munții Carpați'],['#dcf1fb','Danube River','Fluviul Dunărea'],['#f1e8fb','Codri Hills','Dealurile Codrilor']];
+ const art=[['🌲','🌳','🍄','🦌'],['🏡','🌻','🐓','⛪'],['⛰️','🦅','🌲','☁️'],['🐟','🦆','🌊','⛵'],['🌷','🏰','🦋','⭐']];
+ const ridge=(y,a,o)=>`<path d="M0 ${y}Q18 ${y-a} 38 ${y}T72 ${y-a/3}T100 ${y-a/2}V100H0Z" fill="#000" opacity="${o}"/>`;
+ const hills=ridge(24,9,.04)+ridge(52,12,.05)+ridge(83,10,.07);
+ const size=Math.ceil(unitData.length/zones.length);let out='';
+ zones.forEach(([c,en,ro],z)=>{const top=z*size*130,h=Math.min(size*130,H-top);if(h<=0)return;
+  out+=`<div class="zone" style="top:${top}px;height:${h}px;background:${c}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${hills}</svg><span>${T(en,ro)}</span></div>`});
+ unitData.forEach((u,i)=>{const set=art[Math.floor(i/size)],right=X(i)<50;
+  [0,1].forEach(k=>out+=`<i class="deco" aria-hidden="true" style="top:${i*130+18+k*58}px;${right?'right':'left'}:${4+((i*7+k*13)%18)}%;font-size:${26+((i+k*3)%4)*7}px">${set[(i+k)%4]}</i>`)});
+ return out;
+}
+function renderHome(){document.getElementById('review').textContent=T('🔁 SMART REVIEW','🔁 RECAPITULARE');document.getElementById('reviewmsg').textContent='';ionescu('hello','Салут! Спуне-мь Ионеску.','Hi! Call me Ionescu.');showStats();const X=i=>50+30*Math.sin(i*1.15),H=unitData.length*130;
+let path=unitData.map((u,i)=>(i?'L':'M')+X(i)+' '+(i*130+40)).join(' ');
+document.getElementById('units').innerHTML=`<div class="map" style="height:${H}px">`+scenery(X,H)+`<svg class="trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="shade" d="${path}" transform="translate(0 9)"/><path class="edge" d="${path}"/><path class="road" d="${path}"/><path class="dash" d="${path}"/></svg>`+unitData.map(([name,l,pool,ro],i)=>`<div class="node" style="left:${X(i)}%;top:${i*130}px"><button class="${i<completed?'done-node':i===completed?'now':''}" ${i>completed&&!admin?'disabled':''} onclick="startLesson(${i})" aria-label="${T(name,ro)}">${i<completed?'★':i>completed&&!admin?'🔒':l?l[0]:'▶'}</button><b>${i+1}. ${T(name,ro)}</b>${i===completed?'<svg class="guide '+(X(i)<50?'r':'l')+'" width="56" height="95" aria-hidden="true"><use href="#ionescu"/></svg>':''}</div>`).join('')+'</div>'}
+const $$=q=>[...document.querySelectorAll(q)];
+const texts=[...$$('h1, .sub, .side h3, .done h2, .done button'),...$$('.side label').map(x=>x.lastChild),...$$('.side > p').filter(x=>x.id!=='modeText').map((x,i)=>i?x:x.lastChild)];
+const english=texts.map(x=>x.textContent);
+const romanian=['Traseul tău','Învață să citești româna cu litere chirilice, pas cu pas.','Lecție terminată!','CONTINUĂ','Obiectivul zilei','Exerciții de vorbire','Întrebări noi','Despre curs',' Nu pot vorbi sau folosi microfonul',' Nu pot auzi sunetul','Câștigă XP făcând exerciții.','Poți folosi microfonul ca să pronunți literele.','Întrebările și răspunsurile sunt amestecate la fiecare lecție.','Acest curs predă alfabetul chirilic românesc modern, folosit în Transnistria.','Sunetul folosește vocea românească a dispozitivului, dacă există.'];
+let ac;
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled||noHear)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(260,t+.06);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08)}catch(e){}},true);
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('svg').forEach(v=>v.pauseAnimations&&v.pauseAnimations());
+function setLang(v){lang=v;try{localStorage.setItem(KEY+'-lang',v)}catch(e){}document.documentElement.lang=v==='cy'?'ro-Cyrl':v;document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===v));texts.forEach((x,i)=>x.textContent=v==='en'?english[i]:['es','mx','pt'].includes(v)?tr(english[i].trim()):v==='ro'?romanian[i]:cyr(romanian[i]));updateAccessText();leaveLesson();document.getElementById('congrats').textContent=T('Congratulations!','Felicitări!');renderHome()}
+let saved='en';try{saved=localStorage.getItem(KEY+'-lang')||'en'}catch(e){}
+setLang(saved);
+</script></body></html>
