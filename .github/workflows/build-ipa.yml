@@ -1,0 +1,17 @@
+name: Build IPA
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: |
+          mkdir -p Payload/Romanianesca.app
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -parse-as-library RomanianescaApp.swift -o Payload/Romanianesca.app/Romanianesca
+          cp Info.plist index.html Payload/Romanianesca.app/
+          zip -qr Romanianesca_v4.7_beta.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Romanianesca-ipa
+          path: Romanianesca_v4.7_beta.ipa
